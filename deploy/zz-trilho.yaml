@@ -1,4 +1,4 @@
-# 21/12/2026: Trilho (contêiner trilho, /opt/trilho). DNS no Registro.br: A stripe.sysresearch.com.br -> 77.216.203.35
+# 21/12/2026: Trilho (DNS criado no Registro.br em 21/12) (contêiner trilho, /opt/trilho). DNS no Registro.br: A stripe.sysresearch.com.br -> 77.216.203.35
 http:
   middlewares:
     trilho-ratelimit:
@@ -7,7 +7,7 @@ http:
         period: 1s
         burst: 40
   routers:
-    https-trilho:
+    https-trilho-stripe:
       rule: "Host(`stripe.sysresearch.com.br`)"
       service: trilho
       entryPoints: [https]
@@ -15,7 +15,7 @@ http:
       middlewares: [compressao-estevam@file, trilho-ratelimit]
       tls:
         certResolver: letsencrypt
-    http-trilho:
+    http-trilho-stripe:
       rule: "Host(`stripe.sysresearch.com.br`)"
       service: trilho
       entryPoints: [http]
