@@ -8,6 +8,9 @@ HOST=${VPS_HOST:-root@77.216.203.35}
 SSH="ssh -i ${VPS_KEY:-$HOME/.ssh/nexodesk-vps} -o BatchMode=yes"
 TAG=trilho:$(date +%Y%m%d%H%M)
 find . -name '._*' -not -path './node_modules/*' -delete 2>/dev/null || true
+# cópias vindas do HD exFAT chegam sem permissão de leitura para o usuário node do contêiner
+find . -path ./node_modules -prune -o -type d -exec chmod 755 {} + -o -type f -exec chmod 644 {} +
+chmod +x deploy/deploy.sh
 docker buildx build --pull=false --platform linux/amd64 -t "$TAG" -t trilho:1 --load .
 docker save trilho:1 | gzip | $SSH "$HOST" 'docker tag trilho:1 trilho:anterior 2>/dev/null || true; gunzip | docker load'
 scp -i "${VPS_KEY:-$HOME/.ssh/nexodesk-vps}" -o BatchMode=yes deploy/zz-trilho.yaml "$HOST:/etc/easypanel/traefik/config/zz-trilho.yaml"

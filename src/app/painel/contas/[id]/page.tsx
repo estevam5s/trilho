@@ -6,7 +6,9 @@ import { q, one } from "@/lib/db";
 import { money, num, date, ago, INTERVAL, SUB_STATUS, CHARGE_STATUS } from "@/lib/format";
 import { PageHeader, Card, Badge, Stat, Tabs, Empty, AccountDot } from "@/components/painel/ui";
 import { ActionForm, SyncButton, Secret, ConfirmButton } from "@/components/painel/client";
-import { updateAccountAction, deleteAccountAction, addEnvAction } from "../../actions";
+import { ProductImage } from "@/components/painel/product-image";
+import { logoUrl } from "@/lib/logo";
+import { updateAccountAction, deleteAccountAction, addEnvAction, uploadLogoAction } from "../../actions";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -19,7 +21,7 @@ type Acc = {
   charges_enabled: boolean | null; payouts_enabled: boolean | null; business_url: string | null; key_kind: string | null; key_mask: string | null;
   key_source: string | null; source: string; dashboard_login: string | null; project_id: number | null; notes: string | null;
   customers_total: number | null; customers_capped: boolean; last_sync_at: string | null; last_sync_status: string | null; last_sync_error: string | null;
-  project_name: string | null; project_slug: string | null;
+  project_name: string | null; project_slug: string | null; has_logo: boolean; logo_source: string | null;
 };
 
 const TABS = ["Resumo", "Produtos", "Assinaturas", "Pagamentos", "Variáveis", "Configurações"] as const;
@@ -27,7 +29,7 @@ const TABS = ["Resumo", "Produtos", "Assinaturas", "Pagamentos", "Variáveis", "
 export default async function Conta({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ aba?: string }> }) {
   const { id } = await params;
   const { aba = "Resumo" } = await searchParams;
-  const a = await one<Acc>(`select a.*, p.name project_name, p.slug project_slug from stripe_accounts a left join projects p on p.id=a.project_id where a.id=$1`, [id]);
+  const a = await one<Acc>(`select a.*, a.logo is not null has_logo, p.name project_name, p.slug project_slug from stripe_accounts a left join projects p on p.id=a.project_id where a.id=$1`, [id]);
   if (!a) notFound();
   const tab = (TABS as readonly string[]).includes(aba) ? aba : "Resumo";
   const base = `/painel/contas/${id}`;
@@ -40,6 +42,7 @@ export default async function Conta({ params, searchParams }: { params: Promise<
   return (
     <>
       <div className="mb-3 text-[13px] text-muted"><Link href="/painel/contas" className="hover:text-ink">Contas</Link> / {a.display_name}</div>
+      <div className="mb-3"><ProductImage srcs={[a.has_logo ? logoUrl(a.id) : null]} name={a.display_name} size={48} /></div>
       <PageHeader
         title={a.display_name}
         desc={
@@ -139,8 +142,10 @@ async function Resumo({ a }: { a: Acc }) {
 }
 
 async function Produtos({ id }: { id: string }) {
-  const products = await q<{ id: string; name: string; description: string | null; active: boolean; source: string; created: string | null; default_price: string | null }>(
-    "select id, name, description, active, source, created, default_price from products where account_id=$1 order by active desc, name", [id]);
+  const products = await q<{ id: string; name: string; description: string | null; active: boolean; source: string; created: string | null; default_price: string | null; image: string | null }>(
+    "select id, name, description, active, source, created, default_price, images->>0 image from products where account_id=$1 order by active desc, name", [id]);
+  const fallback = products.find((p) => p.image)?.image ?? null;
+  const hasLogo = !!(await one<{ x: number }>("select 1 x from stripe_accounts where id=$1 and logo is not null", [id]));
   const prices = await q<{ id: string; product_id: string; active: boolean; currency: string; unit_amount: string | null; type: string; recurring_interval: string | null; interval_count: number | null; trial_days: number | null; nickname: string | null }>(
     "select * from prices where account_id=$1 order by unit_amount nulls last", [id]);
   if (!products.length) return <Empty title="Nenhum produto lido">Sincronize a conta para trazer o catálogo.</Empty>;
@@ -150,8 +155,8 @@ async function Produtos({ id }: { id: string }) {
         const pp = prices.filter((x) => x.product_id === p.id);
         return (
           <div key={p.id} className="rounded-lg border border-line bg-white p-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <AccountDot name={p.name} />
+            <div className="flex flex-wrap items-center gap-3">
+              <ProductImage srcs={[p.image, hasLogo ? logoUrl(id) : null, fallback]} name={p.name} size={44} />
               <h3 className="font-medium">{p.name}</h3>
               {!p.active && <Badge>arquivado</Badge>}
               {p.source === "navegador" && <Badge tone="warn">lido pelo navegador</Badge>}
@@ -269,6 +274,7 @@ async function Variaveis({ a }: { a: Acc }) {
 
 async function Config({ a }: { a: Acc }) {
   const projects = await q<{ id: number; name: string }>("select id, name from projects order by lower(name)");
+  const logins = await q<{ email: string; label: string }>("select email, label from stripe_logins order by email");
   return (
     <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
       <Card title="Editar conta">
@@ -280,14 +286,30 @@ async function Config({ a }: { a: Acc }) {
               <select id="project_id" name="project_id" defaultValue={a.project_id ?? ""} className="input"><option value="">Nenhum</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
             </div>
           </div>
+          <div><label className="label" htmlFor="dashboard_login">Login da Stripe que enxerga esta conta</label>
+            <input id="dashboard_login" name="dashboard_login" list="logins" defaultValue={a.dashboard_login ?? ""} placeholder="e-mail do login" className="input" />
+            <datalist id="logins">{logins.map((l) => <option key={l.email} value={l.email}>{l.label}</option>)}</datalist>
+          </div>
           <div><label className="label" htmlFor="key">Trocar chave de API (deixe vazio para manter)</label><input id="key" name="key" autoComplete="off" spellCheck={false} placeholder={a.key_mask ?? "rk_live_..."} className="input font-mono" /></div>
           <div><label className="label" htmlFor="notes">Notas</label><textarea id="notes" name="notes" rows={4} defaultValue={a.notes ?? ""} className="input" /></div>
+        </ActionForm>
+      </Card>
+      <div className="space-y-5">
+      <Card title="Logo do sistema">
+        <div className="flex items-center gap-4">
+          <ProductImage srcs={[a.has_logo ? logoUrl(a.id) : null]} name={a.display_name} size={56} />
+          <p className="text-[13px] text-slate">{a.has_logo ? `Veio de ${a.logo_source ?? "envio no painel"}.` : "Sem logo ainda."} Aparece na lista de contas e nos produtos que não têm foto.</p>
+        </div>
+        <ActionForm action={uploadLogoAction} submit="Enviar logo" className="mt-4 space-y-3" reset>
+          <input type="hidden" name="id" value={a.id} />
+          <input type="file" name="logo" accept="image/svg+xml,image/png,image/jpeg,image/webp" required className="block w-full text-[13px] file:mr-3 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-indigo" />
         </ActionForm>
       </Card>
       <Card title="Remover do Trilho">
         <p className="mb-4 text-[14px] text-slate">Apaga a conta e tudo que foi lido dela daqui do Trilho. Nada muda na Stripe. As variáveis continuam no projeto.</p>
         <ConfirmButton action={deleteAccountAction.bind(null, a.id)} label="Remover conta" />
       </Card>
+      </div>
     </div>
   );
 }

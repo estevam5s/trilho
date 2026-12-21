@@ -22,7 +22,7 @@ const NAV = [
   { href: "/painel/seguranca", label: "Segurança", icon: ShieldCheck },
 ] as const;
 
-type Acc = { id: string; display_name: string };
+type Acc = { id: string; display_name: string; login: string };
 
 export function Shell({ accounts, admin, children, logout }: {
   accounts: Acc[]; admin: { name: string; email: string }; children: React.ReactNode; logout: () => Promise<void>;
@@ -124,11 +124,14 @@ function Switcher({ accounts }: { accounts: Acc[] }) {
             <button onClick={() => go(null)} className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13.5px] hover:bg-soft">
               <TrilhoSymbol className="size-5" /> <span className="flex-1">Todas as contas</span> {!cur && <Check className="size-4 text-indigo" />}
             </button>
-            {list.map((a) => (
-              <button key={a.id} onClick={() => go(a.id)} className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13.5px] hover:bg-soft">
+            {list.map((a, i) => (
+              <div key={a.id}>
+              {(i === 0 || list[i - 1].login !== a.login) && <p className="mt-2 px-2 pb-1 text-[11px] font-medium uppercase tracking-wide text-faint">{a.login}</p>}
+              <button onClick={() => go(a.id)} className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13.5px] hover:bg-soft">
                 <span className="grid size-5 place-items-center rounded bg-line-2 text-[10px] font-semibold text-slate">{a.display_name.charAt(0).toUpperCase()}</span>
                 <span className="flex-1 truncate">{a.display_name}</span> {cur?.id === a.id && <Check className="size-4 text-indigo" />}
               </button>
+              </div>
             ))}
           </div>
         </div>

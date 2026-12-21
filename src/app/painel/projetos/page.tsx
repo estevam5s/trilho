@@ -3,14 +3,17 @@ import Link from "next/link";
 import { ExternalLink, Plus } from "lucide-react";
 import { q } from "@/lib/db";
 import { money } from "@/lib/format";
-import { PageHeader, Badge, AccountDot } from "@/components/painel/ui";
+import { PageHeader, Badge } from "@/components/painel/ui";
+import { ProductImage } from "@/components/painel/product-image";
+import { logoUrl } from "@/lib/logo";
 
 export const metadata: Metadata = { title: "Projetos" };
 
 export default async function Projetos({ searchParams }: { searchParams: Promise<{ q?: string; status?: string }> }) {
   const { q: term = "", status = "" } = await searchParams;
-  const rows = await q<{ id: number; slug: string; name: string; site_url: string | null; repo_url: string | null; local_path: string | null; stack: string | null; status: string; envs: string; accounts: { id: string; name: string }[] | null; mrr: string }>(
+  const rows = await q<{ id: number; slug: string; name: string; site_url: string | null; repo_url: string | null; local_path: string | null; stack: string | null; status: string; envs: string; accounts: { id: string; name: string }[] | null; mrr: string; logo_acc: string | null }>(
     `select p.*, (select count(*) from env_vars v where v.project_id=p.id) envs,
+       (select a.id from stripe_accounts a where a.project_id=p.id and a.logo is not null limit 1) logo_acc,
        (select json_agg(json_build_object('id', a.id, 'name', a.display_name)) from stripe_accounts a where a.project_id=p.id) accounts,
        (select coalesce(sum(s.mrr_cents),0) from subscriptions s join stripe_accounts a on a.id=s.account_id where a.project_id=p.id and s.status in ('active','past_due') and s.currency='brl') mrr
      from projects p where ($1 = '' or p.name ilike '%'||$1||'%' or p.slug ilike '%'||$1||'%') and ($2 = '' or p.status = $2) order by lower(p.name)`, [term, status]);
@@ -22,13 +25,13 @@ export default async function Projetos({ searchParams }: { searchParams: Promise
         {["", "ativo", "parado", "em construção", "arquivado"].map((s) => (
           <Link key={s} href={`/painel/projetos${s ? `?status=${encodeURIComponent(s)}` : ""}`} className={`rounded-full border px-3 py-1 text-[13px] font-medium ${status === s ? "border-indigo bg-indigo-50 text-indigo" : "border-line text-slate hover:bg-soft"}`}>{s ? s.charAt(0).toUpperCase() + s.slice(1) : "Todos"}</Link>
         ))}
-        <form className="ml-auto"><input name="q" defaultValue={term} placeholder="Filtrar projetos" className="input w-56 py-1.5 text-[13px]" /></form>
+        <form className="w-full sm:ml-auto sm:w-auto"><input name="q" defaultValue={term} placeholder="Filtrar projetos" className="input w-full py-1.5 text-[13px] sm:w-56" /></form>
       </div>
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {rows.map((p) => (
-          <Link key={p.id} href={`/painel/projetos/${p.slug}`} className="group rounded-lg border border-line bg-white p-4 transition hover:border-indigo-200 hover:shadow-[0_8px_24px_-12px_rgba(83,58,253,.35)]">
+          <Link key={p.id} href={`/painel/projetos/${p.slug}`} className="group min-w-0 rounded-lg border border-line bg-white p-4 transition hover:border-indigo-200 hover:shadow-[0_8px_24px_-12px_rgba(83,58,253,.35)]">
             <div className="flex items-center gap-2.5">
-              <AccountDot name={p.name} />
+              <ProductImage srcs={[p.logo_acc ? logoUrl(p.logo_acc) : null]} name={p.name} size={32} />
               <h2 className="min-w-0 flex-1 truncate font-semibold group-hover:text-indigo">{p.name}</h2>
               <Badge tone={p.status === "ativo" ? "ok" : p.status === "arquivado" ? "muted" : "warn"}>{p.status}</Badge>
             </div>

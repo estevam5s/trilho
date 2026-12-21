@@ -68,7 +68,10 @@ export async function updateAccountAction(_: Res, fd: FormData): Promise<Res> {
     await q("update stripe_accounts set key_kind=$2, key_enc=$3, key_mask=$4, key_source='trocada no painel', source='api' where id=$1", [id, kind, encrypt(key), mask(key)]);
     await audit(a.id, "chave_trocada", id, { key: mask(key) });
   }
-  await q("update stripe_accounts set display_name=coalesce(nullif($2,''), display_name), notes=$3, project_id=$4, updated_at=now() where id=$1", [id, name, notes, projectId]);
+  const login = String(fd.get("dashboard_login") || "").trim().toLowerCase() || null;
+  if (login && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(login)) return { error: "O login precisa ser um e-mail." };
+  if (login) await q("insert into stripe_logins (email, label) values ($1, $1) on conflict (email) do nothing", [login]);
+  await q("update stripe_accounts set display_name=coalesce(nullif($2,''), display_name), notes=$3, project_id=$4, dashboard_login=$5, updated_at=now() where id=$1", [id, name, notes, projectId, login]);
   await audit(a.id, "conta_editada", id);
   revalidatePath("/painel", "layout");
   return { ok: true, message: "Alterações salvas." };
@@ -194,4 +197,20 @@ export async function revokeSessionAction(id: number) {
   await q("update sessions set revoked_at=now() where id=$1 and admin_id=$2", [id, a.id]);
   await audit(a.id, "sessao_encerrada", String(id));
   revalidatePath("/painel/seguranca");
+}
+
+const LOGO_TYPES = ["image/svg+xml", "image/png", "image/jpeg", "image/webp"];
+export async function uploadLogoAction(_: Res, fd: FormData): Promise<Res> {
+  const a = await requireAdmin();
+  const id = String(fd.get("id"));
+  const f = fd.get("logo");
+  if (!(f instanceof File) || !f.size) return { error: "Escolha um arquivo." };
+  if (!LOGO_TYPES.includes(f.type)) return { error: "Use SVG, PNG, JPG ou WebP." };
+  if (f.size > 400_000) return { error: "Arquivo grande demais (máximo 400 KB)." };
+  const buf = Buffer.from(await f.arrayBuffer());
+  if (f.type === "image/svg+xml" && /<script|on\w+\s*=|javascript:/i.test(buf.toString("utf8"))) return { error: "Esse SVG tem script; exporte de novo sem ele." };
+  await q("update stripe_accounts set logo=$2, logo_type=$3, logo_source='enviado no painel' where id=$1", [id, buf, f.type]);
+  await audit(a.id, "logo_enviado", id);
+  revalidatePath("/painel", "layout");
+  return { ok: true, message: "Logo atualizado." };
 }

@@ -221,3 +221,16 @@ create table if not exists sync_runs (
   error       text
 );
 create index if not exists sync_runs_started on sync_runs (started_at desc);
+
+-- logins da Stripe (cada login enxerga um grupo de contas)
+create table if not exists stripe_logins (
+  email      text primary key,
+  label      text not null,
+  notes      text,
+  created_at timestamptz not null default now()
+);
+
+-- logo de cada sistema (do portal, da pasta do projeto ou enviado no painel)
+alter table stripe_accounts add column if not exists logo bytea;
+alter table stripe_accounts add column if not exists logo_type text;
+alter table stripe_accounts add column if not exists logo_source text;
