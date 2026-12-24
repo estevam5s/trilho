@@ -289,3 +289,7 @@ O nome não usa "Stripe" de propósito: não é um produto da Stripe.
 ## Licença
 
 Projeto privado de Estevam Souza. Todos os direitos reservados.
+
+## MCP interno
+
+`POST /api/mcp` (JSON-RPC, `src/lib/mcp.ts`) entrega `catalogo`, `ficha` e, só com `MCP_TOKEN_REVELAR`, `revelar`. Quem usa é o portal sistemas.estevamsouza.com.br, pela rede interna da VPS (`http://trilho:3000/api/mcp`). Pelo endereço público a resposta é sempre 401. `mcp.ts` é igual em Trilho, Nimbo e Ápice; mudou em um, copiar para os outros.

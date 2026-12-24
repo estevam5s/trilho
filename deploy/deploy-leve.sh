@@ -15,6 +15,7 @@ $SSH "$HOST" "set -e; rm -rf /opt/$P-envio; mkdir -p /opt/$P-envio; docker cp -q
 rsync -rlz --checksum --delete -e "$SSH" "$D/app/" "$HOST:/opt/$P-envio/app/"
 $SSH "$HOST" "set -e; cd /opt/$P-envio; find app -type d -exec chmod 755 {} +; find app -type f -exec chmod 644 {} +
 printf 'FROM $P:base\nUSER root\nRUN rm -rf /app/* /app/.next\nCOPY app /app\nUSER node\n' > Dockerfile
+docker image inspect $P:base >/dev/null 2>&1 || docker tag $P:1 $P:base   # a limpeza de imagens pode ter levado a base
 docker tag $P:1 $P:anterior; docker build -q -t $P:1 .; cd /; rm -rf /opt/$P-envio
   docker rm -f trilho >/dev/null 2>&1 || true
   docker run -d --name trilho --restart unless-stopped --env-file /opt/trilho/.env \\
