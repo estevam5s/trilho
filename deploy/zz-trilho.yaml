@@ -1,0 +1,43 @@
+# 21/12/2026: Trilho (DNS criado no Registro.br em 21/12) (contêiner trilho, /opt/trilho). DNS no Registro.br: A stripe.sysresearch.com.br -> 77.216.203.35
+http:
+  middlewares:
+    trilho-ratelimit:
+      rateLimit:
+        average: 20
+        period: 1s
+        burst: 40
+  routers:
+    https-trilho-stripe:
+      rule: "Host(`stripe.sysresearch.com.br`)"
+      service: trilho
+      entryPoints: [https]
+      priority: 100
+      middlewares: [compressao-estevam@file, trilho-ratelimit]
+      tls:
+        certResolver: letsencrypt
+    http-trilho-stripe:
+      rule: "Host(`stripe.sysresearch.com.br`)"
+      service: trilho
+      entryPoints: [http]
+      priority: 100
+      middlewares: [redirect-to-https@file]
+    https-trilho-sslip:
+      rule: "Host(`trilho.77-216-203-35.sslip.io`)"
+      service: trilho
+      entryPoints: [https]
+      priority: 100
+      middlewares: [compressao-estevam@file, trilho-ratelimit]
+      tls:
+        certResolver: letsencrypt
+    http-trilho-sslip:
+      rule: "Host(`trilho.77-216-203-35.sslip.io`)"
+      service: trilho
+      entryPoints: [http]
+      priority: 100
+      middlewares: [redirect-to-https@file]
+  services:
+    trilho:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: "http://trilho:3000/"
