@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronRight, Menu, X } from "lucide-react";
 import { TrilhoLogo } from "@/components/brand";
+import { LEGAL_LINKS } from "@/lib/legal-links";
 
 const NAV = [
   { href: "/produto", label: "Produto" },
@@ -27,8 +28,8 @@ export function SiteHeader() {
           {NAV.map((n) => <Link key={n.href} href={n.href} className="hover:text-slate">{n.label}</Link>)}
         </nav>
         <div className="ml-auto hidden items-center gap-2 lg:flex">
-          <Link href="/painel" className="btn btn-ghost">Painel</Link>
-          <Link href="/login" className="btn btn-primary">Entrar <ChevronRight className="chev size-4" /></Link>
+          <a href="/painel" className="btn btn-ghost">Painel</a>
+          <a href="/login" className="btn btn-primary">Entrar <ChevronRight className="chev size-4" /></a>
         </div>
         <button className="ml-auto rounded-md p-2 lg:hidden" aria-label={open ? "Fechar menu" : "Abrir menu"} onClick={() => setOpen(!open)}>
           {open ? <X className="size-6" /> : <Menu className="size-6" />}
@@ -42,8 +43,8 @@ export function SiteHeader() {
             </Link>
           ))}
           <div className="mt-5 grid grid-cols-2 gap-2">
-            <Link href="/painel" className="btn btn-ghost justify-center">Painel</Link>
-            <Link href="/login" className="btn btn-primary justify-center">Entrar</Link>
+            <a href="/painel" className="btn btn-ghost justify-center">Painel</a>
+            <a href="/login" className="btn btn-primary justify-center">Entrar</a>
           </div>
         </div>
       )}
@@ -56,10 +57,11 @@ export function SiteFooter() {
     { t: "Produto", l: [["Visão geral", "/produto"], ["Como funciona", "/#como-funciona"], ["Novidades", "/changelog"]] },
     { t: "Segurança", l: [["Como as chaves são guardadas", "/seguranca#chaves"], ["Acesso ao painel", "/seguranca#acesso"], ["Somente leitura", "/seguranca#leitura"]] },
     { t: "Acesso", l: [["Entrar", "/login"], ["Painel", "/painel"]] },
+    { t: "Documentos", l: LEGAL_LINKS.map(([h, t]) => [t, h]) },
   ];
   return (
     <footer className="guides border-t border-line bg-soft">
-      <div className="relative z-10 mx-auto grid max-w-[1298px] gap-10 px-5 py-16 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-6">
+      <div className="relative z-10 mx-auto grid max-w-[1298px] gap-10 px-5 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_0.7fr_1.4fr] lg:px-6">
         <div>
           <TrilhoLogo className="h-7 w-auto" />
           <p className="mt-4 max-w-xs text-[14px] leading-6 text-slate">
@@ -70,7 +72,7 @@ export function SiteFooter() {
           <div key={c.t}>
             <h3 className="text-[13px] font-semibold text-ink">{c.t}</h3>
             <ul className="mt-3 space-y-2.5 text-[14px] text-slate">
-              {c.l.map(([a, h]) => <li key={h}><Link href={h} className="hover:text-ink">{a}</Link></li>)}
+              {c.l.map(([a, h]) => <li key={h}>{h === "/login" || h === "/painel" ? <a href={h} className="hover:text-ink">{a}</a> : <Link href={h} className="hover:text-ink">{a}</Link>}</li>)}
             </ul>
           </div>
         ))}

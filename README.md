@@ -293,6 +293,12 @@ Três faixas inclinadas a 15 graus que crescem, as receitas das várias contas s
 
 O nome não usa "Stripe" de propósito: não é um produto da Stripe.
 
+## Documentos legais, SEO e audiência
+
+- Nove documentos em `/legal` (termos, privacidade, cookies, LGPD, licença, tratamento de dados, retenção, SLA e segurança da informação). Os textos ficam em `src/lib/legal.ts`, e os nomes do rodapé em `src/lib/legal-links.ts`. Descrevem só o que o sistema faz: mudou o sistema, mude o texto. Não passaram por advogado.
+- Página 404 completa, `/sitemap.xml`, `/robots.txt`, endereço canônico, cartão de compartilhamento e ficha para buscadores. O site público aparece nos buscadores; painel, login e API não.
+- Audiência pelo medidor do portal (`https://sistemas.estevamsouza.com.br/m.js`), sem cookie e só nas páginas públicas.
+
 ## Licença
 
 Projeto privado de Estevam Souza. Todos os direitos reservados.

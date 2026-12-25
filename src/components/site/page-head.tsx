@@ -10,3 +10,12 @@ export function PageHead({ eyebrow, title, rest }: { eyebrow: string; title: str
     </section>
   );
 }
+
+export function Block({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
+  return (
+    <section id={id} className="mx-auto grid max-w-[1298px] scroll-mt-20 gap-5 border-b border-line px-5 py-12 lg:grid-cols-[340px_minmax(0,1fr)] lg:px-6 [&>*]:min-w-0">
+      <h2 className="text-[22px] leading-[1.25] tracking-[-0.02em] text-ink">{title}</h2>
+      <div className="max-w-[760px] space-y-4 text-[16px] leading-7 text-slate [&_a]:text-indigo [&_code]:rounded [&_code]:bg-soft [&_code]:px-1.5 [&_code]:font-mono [&_code]:text-[13.5px] [&_code]:text-ink">{children}</div>
+    </section>
+  );
+}

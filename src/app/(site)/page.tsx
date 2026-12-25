@@ -30,7 +30,7 @@ export default function Home() {
             <span className="text-[#5b54a8]">Produtos, preços, assinaturas e receita de cada SaaS lado a lado, com as chaves de cada projeto guardadas a sete chaves.</span>
           </h1>
           <div className="reveal mt-10 flex flex-wrap gap-3" style={{ animationDelay: ".16s" }}>
-            <Link href="/login" className="btn btn-primary px-5 py-3 text-[16px]">Entrar no painel <ChevronRight className="chev size-4" /></Link>
+            <a href="/login" className="btn btn-primary px-5 py-3 text-[16px]">Entrar no painel <ChevronRight className="chev size-4" /></a>
             <Link href="#como-funciona" className="btn btn-ghost px-5 py-3 text-[16px]">Ver como funciona</Link>
           </div>
         </div>
@@ -163,7 +163,7 @@ export default function Home() {
       <section className="guides">
         <div className={`${W} flex flex-col items-start justify-between gap-8 py-20 lg:flex-row lg:items-center`}>
           <Heading strong="Tudo pronto do lado de cá." rest="Entre com a conta de administrador para ver o portfólio." className="lg:max-w-[700px]" />
-          <Link href="/login" className="btn btn-primary px-5 py-3 text-[16px]">Entrar no painel <ChevronRight className="chev size-4" /></Link>
+          <a href="/login" className="btn btn-primary px-5 py-3 text-[16px]">Entrar no painel <ChevronRight className="chev size-4" /></a>
         </div>
       </section>
     </>

@@ -50,7 +50,7 @@ export default function Produto() {
       <section className="guides">
         <div className="relative z-10 mx-auto flex max-w-[1298px] flex-wrap items-center justify-between gap-6 px-5 py-16 lg:px-6">
           <p className="text-[22px] tracking-[-0.01em]">Quer ver com os seus dados?</p>
-          <Link href="/login" className="btn btn-primary">Entrar no painel <ChevronRight className="chev size-4" /></Link>
+          <a href="/login" className="btn btn-primary">Entrar no painel <ChevronRight className="chev size-4" /></a>
         </div>
       </section>
     </>

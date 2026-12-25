@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHead } from "@/components/site/page-head";
 
-export const metadata: Metadata = { title: "Segurança" };
+export const metadata: Metadata = { title: "Segurança", description: "Como o Trilho guarda as chaves da Stripe, quem entra no painel e por que ele só lê." };
 
 const sections = [
   {
@@ -18,7 +18,7 @@ const sections = [
       ["Uma conta de administrador", "Não existe cadastro aberto. O administrador é criado direto no servidor."],
       ["Senha forte e lenta de adivinhar", "Senhas guardadas com scrypt e sal próprio. Cinco erros seguidos no mesmo e-mail travam o login por 15 minutos."],
       ["Sessões que você controla", "Cada login abre uma sessão de 12 horas, com IP e navegador. Dá para encerrar qualquer uma na tela de segurança."],
-      ["Cabeçalhos de proteção", "HSTS, CSP restrita, proibição de iframe e de indexação por buscadores."],
+      ["Cabeçalhos de proteção", "HSTS, CSP restrita, proibição de iframe, e painel e login fora dos buscadores."],
     ],
   },
   {
