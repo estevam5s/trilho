@@ -40,11 +40,11 @@ export default async function Assinaturas({ searchParams }: { searchParams: Prom
                 const st = SUB_STATUS[s.status] ?? { label: s.status, tone: "muted" as const };
                 return (
                   <tr key={s.id}>
-                    <td><span className="block">{s.customer_name ?? s.customer_email ?? "—"}</span>{s.customer_name && <span className="text-[12px] text-muted">{s.customer_email}</span>}</td>
+                    <td><span className="block">{s.customer_name ?? s.customer_email ?? "-"}</span>{s.customer_name && <span className="text-[12px] text-muted">{s.customer_email}</span>}</td>
                     <td><Link href={`/painel/contas/${s.account_id}?aba=Assinaturas`} className="text-slate hover:text-indigo">{s.display_name}</Link></td>
                     <td><Badge tone={st.tone}>{st.label}</Badge>{s.cancel_at_period_end && <span className="ml-1.5 text-[12px] text-warn">cancela no fim</span>}</td>
-                    <td className="num">{Number(s.mrr_cents) ? money(s.mrr_cents, s.currency) : "—"}</td>
-                    <td className="whitespace-nowrap">{s.status === "trialing" ? `fim do teste ${date(s.trial_end)}` : ["canceled", "incomplete_expired"].includes(s.status) ? "—" : date(s.current_period_end)}</td>
+                    <td className="num">{Number(s.mrr_cents) ? money(s.mrr_cents, s.currency) : "-"}</td>
+                    <td className="whitespace-nowrap">{s.status === "trialing" ? `fim do teste ${date(s.trial_end)}` : ["canceled", "incomplete_expired"].includes(s.status) ? "-" : date(s.current_period_end)}</td>
                     <td className="whitespace-nowrap text-slate">{date(s.created)}</td>
                   </tr>
                 );

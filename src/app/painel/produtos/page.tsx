@@ -46,7 +46,7 @@ export default async function Produtos({ searchParams }: { searchParams: Promise
         </span>
       </div>
       {!rows.length ? <Empty title="Nenhum produto encontrado" /> : ver === "lista" ? (
-        <div className="overflow-x-auto rounded-lg border border-line bg-white">
+        <div className="overflow-x-auto rounded-[22px] border border-line bg-white">
           <table className="tbl">
             <thead><tr><th>Produto</th><th>Conta</th><th>Preços</th><th>Situação</th></tr></thead>
             <tbody>{rows.map((p) => (

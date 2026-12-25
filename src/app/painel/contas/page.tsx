@@ -76,12 +76,12 @@ export default async function Contas({ searchParams }: { searchParams: Promise<{
                             </span>
                           </Link>
                         </td>
-                        <td>{r.project_slug ? <Link href={`/painel/projetos/${r.project_slug}`} className="text-slate hover:text-indigo">{r.project}</Link> : <span className="text-faint">—</span>}</td>
+                        <td>{r.project_slug ? <Link href={`/painel/projetos/${r.project_slug}`} className="text-slate hover:text-indigo">{r.project}</Link> : <span className="text-faint">-</span>}</td>
                         <td>{r.key_kind ? <span className="font-mono text-[12px] text-slate">{r.key_mask}</span> : <Badge tone="warn">{r.source === "navegador" ? "lida pelo navegador" : "sem chave"}</Badge>}</td>
                         <td className="num">{num(r.products)}</td>
                         <td className="num">{num(r.active_subs)}</td>
-                        <td className="num font-medium">{Number(r.mrr) ? money(r.mrr, r.currency ?? "brl") : <span className="text-faint">—</span>}</td>
-                        <td className="num">{r.customers_total ?? "—"}</td>
+                        <td className="num font-medium">{Number(r.mrr) ? money(r.mrr, r.currency ?? "brl") : <span className="text-faint">-</span>}</td>
+                        <td className="num">{r.customers_total ?? "-"}</td>
                         <td className="whitespace-nowrap">
                           {r.last_sync_status === "erro" ? <Badge tone="bad">erro</Badge> : r.last_sync_status === "parcial" ? <Badge tone="warn">parcial</Badge> : r.last_sync_status === "ok" ? <Badge tone="ok">ok</Badge> : <Badge>{r.key_kind ? "pendente" : "sem leitura"}</Badge>}
                           <span className="ml-2 text-[12px] text-muted">{ago(r.last_sync_at)}</span>

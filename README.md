@@ -49,11 +49,11 @@ O Trilho lê produtos, preços, assinaturas, pagamentos, saldo, repasses e webho
 
 | O quê | Quanto |
 |---|---|
-| Versão | 1.0.0 |
-| Páginas | 18 |
-| Rotas de API e arquivos | 2 |
+| Versão | 2.0.0 |
+| Páginas | 26 |
+| Rotas de API e arquivos | 4 |
 | Tabelas no banco | 21 |
-| Linhas de código | cerca de 5,000 |
+| Linhas de código | cerca de 5.200 |
 | Memória do contêiner | limite de 320 MB |
 
 ## Como funciona em 30 segundos
@@ -107,6 +107,13 @@ flowchart LR
 | `/painel/produtos`, `/painel/assinaturas`, `/painel/pagamentos` | dados da Stripe |
 | `/painel/projetos`, `/painel/variaveis` | projetos e cofre |
 | `/painel/sincronizacao` | leituras |
+| `/painel/pendencias` | tudo o que precisa de atenção, com filtros |
+| `/painel/falhas` | recusas, motivos e quem ainda não pagou |
+| `/painel/clientes` | pagamentos e assinaturas por cliente |
+| `/painel/saldos`, `/painel/saques` | dinheiro na Stripe e a caminho do banco |
+| `/painel/webhooks` | endereços ligados e avisos que faltam |
+| `/painel/atividade` | quem fez o quê e as leituras |
+| `/painel/relatorios` | downloads em CSV e JSON, sem chaves nem valores |
 | `/painel/seguranca`, `/painel/busca` | camadas e busca |
 
 ## Como os dados chegam

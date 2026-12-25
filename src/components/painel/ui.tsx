@@ -6,7 +6,7 @@ export function PageHeader({ title, desc, actions, tabs }: { title: string; desc
     <div className="mb-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-ink">{title}</h1>
+          <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.03em] text-ink">{title}</h1>
           {desc && <p className="mt-1 text-[14px] text-slate">{desc}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -30,10 +30,10 @@ export function Tabs({ items, active }: { items: { href: string; label: string; 
 
 export function Card({ title, action, children, className = "", pad = true }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; pad?: boolean }) {
   return (
-    <section className={`min-w-0 rounded-lg border border-line bg-white ${className}`}>
+    <section className={`min-w-0 overflow-hidden rounded-[26px] border border-line bg-white ${className}`}>
       {(title || action) && (
         <header className="flex items-center justify-between gap-3 border-b border-line-2 px-5 py-3.5">
-          <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
+          <h2 className="text-[13px] font-medium text-muted">{title}</h2>
           {action}
         </header>
       )}
@@ -57,12 +57,12 @@ const TONES = {
   info: "bg-indigo-50 text-indigo", muted: "bg-line-2 text-slate",
 };
 export function Badge({ tone = "muted", children }: { tone?: keyof typeof TONES; children: ReactNode }) {
-  return <span className={`inline-flex items-center rounded px-1.5 py-0.5 text-[12px] font-medium ${TONES[tone]}`}>{children}</span>;
+  return <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[12px] font-medium ${TONES[tone]}`}>{children}</span>;
 }
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed border-line px-6 py-12 text-center">
+    <div className="rounded-[22px] border border-dashed border-line px-6 py-12 text-center">
       <p className="text-[15px] font-medium text-ink">{title}</p>
       {children && <div className="mx-auto mt-1.5 max-w-md text-[14px] text-slate">{children}</div>}
     </div>
@@ -70,14 +70,14 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 }
 
 export function TableWrap({ children }: { children: ReactNode }) {
-  return <div className="overflow-x-auto rounded-lg border border-line bg-white">{children}</div>;
+  return <div className="rolagem overflow-x-auto rounded-[22px] border border-line bg-white">{children}</div>;
 }
 
 export function AccountDot({ name }: { name: string }) {
   const palette = ["#533afd", "#7a64ff", "#0e7c4a", "#c0123c", "#a35200", "#0a6ccf", "#8b2fc9", "#00756f"];
   let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return (
-    <span className="grid size-6 shrink-0 place-items-center rounded text-[11px] font-semibold text-white" style={{ background: palette[h % palette.length] }}>
+    <span className="grid size-6 shrink-0 place-items-center rounded text-[11px] font-semibold text-[#fff]" style={{ background: palette[h % palette.length] }}>
       {name.trim().charAt(0).toUpperCase()}
     </span>
   );

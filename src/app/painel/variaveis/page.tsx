@@ -50,8 +50,8 @@ export default async function Variaveis({ searchParams }: { searchParams: Promis
                   <td className="font-mono text-[12.5px]">{v.name}</td>
                   <td className="max-w-[340px]"><Secret kind="env" id={v.id} masked={v.value_mask} /></td>
                   <td><Badge tone={v.kind.startsWith("stripe") ? "info" : "muted"}>{v.kind.replace("_", " ")}</Badge></td>
-                  <td>{v.slug ? <Link href={`/painel/projetos/${v.slug}`} className="text-slate hover:text-indigo">{v.project}</Link> : <span className="text-faint">—</span>}</td>
-                  <td>{v.account_id ? <Link href={`/painel/contas/${v.account_id}`} className="text-slate hover:text-indigo">{v.account}</Link> : "—"}</td>
+                  <td>{v.slug ? <Link href={`/painel/projetos/${v.slug}`} className="text-slate hover:text-indigo">{v.project}</Link> : <span className="text-faint">-</span>}</td>
+                  <td>{v.account_id ? <Link href={`/painel/contas/${v.account_id}`} className="text-slate hover:text-indigo">{v.account}</Link> : "-"}</td>
                 </tr>
               ))}</tbody>
             </table>

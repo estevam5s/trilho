@@ -12,19 +12,24 @@ export const TEMA = {
   erro: "rounded-md bg-bad-bg px-3 py-2 text-[13.5px] text-bad",
   certo: "rounded-md bg-ok-bg px-3 py-2 text-[13.5px] text-ok",
   bom: "text-ok",
-  cartao: "rounded-lg border border-line bg-white",
+  cartao: "rounded-[22px] border border-line bg-white",
   selo: "rounded bg-ok-bg px-1.5 py-0.5 text-[12px] font-medium text-ok",
   seloNeutro: "rounded bg-line-2 px-1.5 py-0.5 text-[12px] font-medium text-slate",
   barra: "bg-ok",
   barraVazia: "bg-line",
-  janela: "m-auto w-[min(440px,calc(100vw-32px))] rounded-xl border border-line bg-white p-6 text-ink shadow-2xl backdrop:bg-black/50",
+  janela: "m-auto w-[min(440px,calc(100vw-32px))] rounded-[26px] border border-line bg-white p-6 text-ink shadow-2xl backdrop:bg-black/50",
 };
+/** O login usa o mesmo tema do painel (classe .painel). */
+/** O login usa o mesmo tema do painel (classe .painel). */
+/** O login usa o mesmo tema do painel (classe .painel). */
+/** O login usa o mesmo tema do painel (classe .painel). */
+/** O login usa o mesmo tema do painel (classe .painel). */
 export const TEMA_LOGIN: Tema = {
   suave: "text-slate",
   linha: "border-line",
   rotulo: "label",
   campo: "input py-2.5",
-  principal: "btn btn-primary py-2.5",
-  secundario: "btn btn-ghost btn-sm py-2",
-  erro: "rounded-md bg-bad-bg px-3 py-2 text-[13.5px] text-bad",
+  principal: "btn btn-primary py-3 text-[15px] disabled:opacity-60",
+  secundario: "btn btn-ghost py-2.5 text-[14px] disabled:opacity-60",
+  erro: "rounded-xl bg-bad-bg px-3 py-2 text-[13.5px] text-bad",
 };

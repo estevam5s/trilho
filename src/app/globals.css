@@ -1,8 +1,14 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter-tight";
 @import "@fontsource-variable/jetbrains-mono";
+@import "./painel.css";
 
 @theme {
+  --color-brand: #533afd;
+  --color-brand-700: #4430d8;
+  --color-brand-400: #7a6bff;
+  --color-brand-200: #cfc9ff;
+  --color-brand-50: #f2f0ff;
   --font-sans: "Inter Tight Variable", "SF Pro Display", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
   --color-ink: #061b31;

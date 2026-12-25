@@ -4,6 +4,7 @@ import { PageHead } from "@/components/site/page-head";
 export const metadata: Metadata = { title: "Novidades" };
 
 const entries = [
+  { v: "2.0", d: "25 de dezembro de 2026", items: ["Painel novo, claro ou escuro, com visão geral, atividade e relatórios em CSV e JSON. Entrada nova, com imagens que mudam sozinhas.", "Telas de pendências, falhas, clientes, saldos, saques e webhooks."] },
   {
     v: "1.0", d: "21 de dezembro de 2026",
     items: [

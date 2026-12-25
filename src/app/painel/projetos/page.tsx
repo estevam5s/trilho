@@ -29,7 +29,7 @@ export default async function Projetos({ searchParams }: { searchParams: Promise
       </div>
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {rows.map((p) => (
-          <Link key={p.id} href={`/painel/projetos/${p.slug}`} className="group min-w-0 rounded-lg border border-line bg-white p-4 transition hover:border-indigo-200 hover:shadow-[0_8px_24px_-12px_rgba(83,58,253,.35)]">
+          <Link key={p.id} href={`/painel/projetos/${p.slug}`} className="group min-w-0 rounded-[22px] border border-line bg-white p-4 transition hover:border-indigo-200 hover:shadow-[0_8px_24px_-12px_rgba(83,58,253,.35)]">
             <div className="flex items-center gap-2.5">
               <ProductImage srcs={[p.logo_acc ? logoUrl(p.logo_acc) : null]} name={p.name} size={32} />
               <h2 className="min-w-0 flex-1 truncate font-semibold group-hover:text-indigo">{p.name}</h2>

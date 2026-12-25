@@ -92,12 +92,12 @@ async function Resumo({ a }: { a: Acc }) {
   const main = m[0];
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-2 gap-6 rounded-lg border border-line bg-white p-5 md:grid-cols-5">
+      <div className="grid grid-cols-2 gap-6 rounded-[22px] border border-line bg-white p-5 md:grid-cols-5">
         <Stat label="MRR" value={money(main?.mrr ?? 0, main?.currency ?? rev?.cur ?? "brl")} />
         <Stat label="Receita 30 dias" value={money(rev?.r30, rev?.cur)} />
         <Stat label="Receita 12 meses" value={money(rev?.r365, rev?.cur)} />
         <Stat label="Assinaturas" value={num(main?.active ?? 0)} sub={`${num(main?.trialing ?? 0)} em teste, ${num(main?.past_due ?? 0)} atrasadas`} />
-        <Stat label="Clientes" value={a.customers_total === null ? "—" : `${num(a.customers_total)}${a.customers_capped ? "+" : ""}`} />
+        <Stat label="Clientes" value={a.customers_total === null ? "-" : `${num(a.customers_total)}${a.customers_capped ? "+" : ""}`} />
       </div>
       <div className="grid gap-5 lg:grid-cols-3">
         <Card title="Dados da conta">
@@ -107,9 +107,9 @@ async function Resumo({ a }: { a: Acc }) {
               ["Site", a.business_url], ["Repasses", a.payouts_enabled === null ? null : a.payouts_enabled ? "ativos" : "desativados"],
               ["Login que enxerga", a.dashboard_login ?? "outro login da Stripe"], ["Origem", a.source === "navegador" ? "lida pelo navegador" : "API"],
             ].map(([k, v]) => (
-              <div key={k as string} className="flex justify-between gap-4"><dt className="text-slate">{k}</dt><dd className="truncate text-right">{v || "—"}</dd></div>
+              <div key={k as string} className="flex justify-between gap-4"><dt className="text-slate">{k}</dt><dd className="truncate text-right">{v || "-"}</dd></div>
             ))}
-            <div className="flex justify-between gap-4"><dt className="text-slate">Projeto</dt><dd>{a.project_slug ? <Link className="text-indigo" href={`/painel/projetos/${a.project_slug}`}>{a.project_name}</Link> : "—"}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-slate">Projeto</dt><dd>{a.project_slug ? <Link className="text-indigo" href={`/painel/projetos/${a.project_slug}`}>{a.project_name}</Link> : "-"}</dd></div>
           </dl>
         </Card>
         <Card title="Saldo e repasses">
@@ -154,7 +154,7 @@ async function Produtos({ id }: { id: string }) {
       {products.map((p) => {
         const pp = prices.filter((x) => x.product_id === p.id);
         return (
-          <div key={p.id} className="rounded-lg border border-line bg-white p-4">
+          <div key={p.id} className="rounded-[22px] border border-line bg-white p-4">
             <div className="flex flex-wrap items-center gap-3">
               <ProductImage srcs={[p.image, hasLogo ? logoUrl(id) : null, fallback]} name={p.name} size={44} />
               <h3 className="font-medium">{p.name}</h3>
@@ -187,16 +187,16 @@ async function Assinaturas({ id }: { id: string }) {
     "select * from subscriptions where account_id=$1 order by created desc limit 500", [id]);
   if (!rows.length) return <Empty title="Nenhuma assinatura nesta conta" />;
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-white">
+    <div className="overflow-x-auto rounded-[22px] border border-line bg-white">
       <table className="tbl">
         <thead><tr><th>Cliente</th><th>Situação</th><th className="num">MRR</th><th>Renova em</th><th>Criada</th></tr></thead>
         <tbody>{rows.map((s) => {
           const st = SUB_STATUS[s.status] ?? { label: s.status, tone: "muted" as const };
           return (
             <tr key={s.id}>
-              <td><span className="block">{s.customer_name ?? s.customer_email ?? "—"}</span>{s.customer_name && <span className="text-[12px] text-muted">{s.customer_email}</span>}</td>
+              <td><span className="block">{s.customer_name ?? s.customer_email ?? "-"}</span>{s.customer_name && <span className="text-[12px] text-muted">{s.customer_email}</span>}</td>
               <td><Badge tone={st.tone}>{st.label}</Badge>{s.cancel_at_period_end && <span className="ml-1.5 text-[12px] text-warn">cancela no fim do período</span>}</td>
-              <td className="num">{Number(s.mrr_cents) ? money(s.mrr_cents, s.currency) : "—"}</td>
+              <td className="num">{Number(s.mrr_cents) ? money(s.mrr_cents, s.currency) : "-"}</td>
               <td>{s.status === "trialing" ? `teste até ${date(s.trial_end)}` : date(s.current_period_end)}</td>
               <td className="text-slate">{date(s.created)}</td>
             </tr>
@@ -212,7 +212,7 @@ async function Pagamentos({ id }: { id: string }) {
     "select * from charges where account_id=$1 order by created desc limit 300", [id]);
   if (!rows.length) return <Empty title="Nenhum pagamento nos últimos 12 meses" />;
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-white">
+    <div className="overflow-x-auto rounded-[22px] border border-line bg-white">
       <table className="tbl">
         <thead><tr><th className="num">Valor</th><th>Situação</th><th>Meio</th><th>Cliente</th><th>Descrição</th><th>Data</th></tr></thead>
         <tbody>{rows.map((c) => {
@@ -221,9 +221,9 @@ async function Pagamentos({ id }: { id: string }) {
             <tr key={c.id}>
               <td className="num font-medium">{money(c.amount, c.currency)}{Number(c.amount_refunded) > 0 && <span className="block text-[11.5px] text-warn">-{money(c.amount_refunded, c.currency)}</span>}</td>
               <td><Badge tone={st.tone}>{st.label}</Badge>{c.failure_message && <span className="block max-w-[220px] truncate text-[11.5px] text-bad">{c.failure_message}</span>}</td>
-              <td className="text-slate">{c.card_brand ? `${c.card_brand} •••• ${c.card_last4}` : c.payment_method_type ?? "—"}</td>
-              <td className="max-w-[220px] truncate">{c.customer_email ?? "—"}</td>
-              <td className="max-w-[260px] truncate text-slate">{c.description ?? "—"}</td>
+              <td className="text-slate">{c.card_brand ? `${c.card_brand} •••• ${c.card_last4}` : c.payment_method_type ?? "-"}</td>
+              <td className="max-w-[220px] truncate">{c.customer_email ?? "-"}</td>
+              <td className="max-w-[260px] truncate text-slate">{c.description ?? "-"}</td>
               <td className="whitespace-nowrap text-slate">{date(c.created, true)}</td>
             </tr>
           );
@@ -242,12 +242,12 @@ async function Variaveis({ a }: { a: Acc }) {
         <Card title="Chave usada pelo Trilho">
           <div className="flex flex-wrap items-center justify-between gap-3 text-[14px]">
             <Secret kind="key" id={a.id} masked={a.key_mask ?? ""} />
-            <span className="text-[12.5px] text-muted">veio de {a.key_source ?? "—"}</span>
+            <span className="text-[12.5px] text-muted">veio de {a.key_source ?? "-"}</span>
           </div>
         </Card>
       )}
       {rows.length ? (
-        <div className="overflow-x-auto rounded-lg border border-line bg-white">
+        <div className="overflow-x-auto rounded-[22px] border border-line bg-white">
           <table className="tbl">
             <thead><tr><th>Nome</th><th>Valor</th><th>Tipo</th><th>Arquivo</th></tr></thead>
             <tbody>{rows.map((v) => (

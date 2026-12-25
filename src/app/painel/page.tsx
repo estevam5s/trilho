@@ -1,183 +1,64 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, ChevronRight, KeyRound, Webhook, XCircle, CircleSlash } from "lucide-react";
 import { q, one } from "@/lib/db";
-import { money, num, pct, date, ago, CHARGE_STATUS } from "@/lib/format";
-import { Card, PageHeader, Stat, Badge, BarList, AccountDot, Empty } from "@/components/painel/ui";
-import { AreaChart } from "@/components/painel/chart";
+import { money, num, ago, pct, CHARGE_STATUS } from "@/lib/format";
+import { issues } from "@/lib/checks";
+import { requireAdmin } from "@/lib/auth";
 import { SyncButton } from "@/components/painel/client";
+import { Bento, Bloco, Heroi, Leque, Linha, Mais, Medidor, Partes, Tile } from "@/components/painel/bento";
+import { ListaFatos, ListaPendencias } from "@/components/painel/listas";
 
 export const metadata: Metadata = { title: "Visão geral" };
 
-const PERIODS = { "7": 7, "30": 30, "90": 90, "365": 365 } as const;
-
-export default async function Overview({ searchParams }: { searchParams: Promise<{ conta?: string; periodo?: string }> }) {
-  const sp = await searchParams;
-  const conta = sp.conta || null;
-  const days = PERIODS[(sp.periodo as keyof typeof PERIODS) ?? "30"] ?? 30;
-  const f = (alias: string, i: number) => `($${i}::text is null or ${alias}account_id = $${i})`;
-
-  const cur = (await one<{ currency: string }>(
-    `select currency from charges where status='succeeded' and ${f("", 1)} group by currency order by sum(amount) desc limit 1`, [conta]))?.currency ?? "brl";
-
-  const [mrr, subs, rev, failed, balances, series, byAcc, recent, attention, accCount, customers, newSubs] = await Promise.all([
-    q<{ currency: string; mrr: string }>(`select currency, sum(mrr_cents) mrr from subscriptions where ${f("", 1)} and status in ('active','past_due') group by currency order by 2 desc`, [conta]),
-    q<{ status: string; n: string }>(`select status, count(*) n from subscriptions where ${f("", 1)} group by status`, [conta]),
-    one<{ now: string; prev: string; refunds: string }>(
-      `select coalesce(sum(amount - amount_refunded) filter (where created > now() - make_interval(days => $3)),0) now,
-              coalesce(sum(amount - amount_refunded) filter (where created <= now() - make_interval(days => $3) and created > now() - make_interval(days => $3*2)),0) prev,
-              coalesce(sum(amount_refunded) filter (where created > now() - make_interval(days => $3)),0) refunds
-         from charges where status='succeeded' and currency=$2 and ${f("", 1)}`, [conta, cur, days]),
-    one<{ n: string; total: string }>(`select count(*) n, coalesce(sum(amount),0) total from charges where status='failed' and created > now() - make_interval(days => $2) and ${f("", 1)}`, [conta, days]),
-    q<{ currency: string; available: string; pending: string }>(`select currency, sum(available) available, sum(pending) pending from balances where ${f("", 1)} group by currency order by 2 desc`, [conta]),
-    q<{ d: string; v: string; v2: string }>(
-      `with days as (select generate_series(current_date - ($3::int - 1), current_date, interval '1 day')::date d)
-       select to_char(days.d,'YYYY-MM-DD') d,
-         coalesce((select sum(amount - amount_refunded) from charges c where c.status='succeeded' and c.currency=$2 and ${f("c.", 1)} and (c.created at time zone 'America/Sao_Paulo')::date = days.d),0) v,
-         coalesce((select sum(amount - amount_refunded) from charges c where c.status='succeeded' and c.currency=$2 and ${f("c.", 1)} and (c.created at time zone 'America/Sao_Paulo')::date = days.d - $3::int),0) v2
-       from days order by days.d`, [conta, cur, days]),
-    q<{ id: string; display_name: string; mrr: string; rev: string }>(
-      `select a.id, a.display_name,
-         coalesce((select sum(mrr_cents) from subscriptions s where s.account_id=a.id and s.currency=$1 and s.status in ('active','past_due')),0) mrr,
-         coalesce((select sum(amount-amount_refunded) from charges c where c.account_id=a.id and c.currency=$1 and c.status='succeeded' and c.created > now() - make_interval(days => $2)),0) rev
-       from stripe_accounts a order by 3 desc, 4 desc`, [cur, days]),
-    q<{ id: string; amount: string; currency: string; status: string; customer_email: string | null; description: string | null; created: string; display_name: string; account_id: string; failure_message: string | null }>(
-      `select c.id, c.amount, c.currency, c.status, c.customer_email, c.description, c.created, a.display_name, a.id account_id, c.failure_message
-         from charges c join stripe_accounts a on a.id=c.account_id where ${f("c.", 1)} order by c.created desc limit 8`, [conta]),
-    q<{ id: string; display_name: string; kind: string; detail: string }>(
-      `select id, display_name, 'erro' kind, coalesce(last_sync_error,'') detail from stripe_accounts where last_sync_status='erro' and ${f("", 1).replace("account_id", "id")}
-       union all select id, display_name, 'sem_chave', coalesce(notes,'') from stripe_accounts where key_enc is null and ${f("", 1).replace("account_id", "id")}
-       union all select a.id, a.display_name, 'webhook', w.url from webhook_endpoints w join stripe_accounts a on a.id=w.account_id where w.status <> 'enabled' and ${f("a.", 1).replace("a.account_id", "a.id")}
-       union all select id, display_name, 'cobranca_off', '' from stripe_accounts where charges_enabled = false and ${f("", 1).replace("account_id", "id")}
-       union all select a.id, a.display_name, 'atrasada', coalesce(s.customer_email, s.customer_id) from subscriptions s join stripe_accounts a on a.id=s.account_id where s.status in ('past_due','unpaid') and ${f("a.", 1).replace("a.account_id", "a.id")}
-       limit 30`, [conta]),
-    one<{ total: string; synced: string; last: string | null }>(`select count(*) total, count(*) filter (where last_sync_status in ('ok','parcial')) synced, max(last_sync_at) last from stripe_accounts where ${f("", 1).replace("account_id", "id")}`, [conta]),
-    one<{ n: string }>(`select coalesce(sum(customers_total),0) n from stripe_accounts where ${f("", 1).replace("account_id", "id")}`, [conta]),
-    one<{ created: string; canceled: string }>(
-      `select count(*) filter (where created > now() - make_interval(days => $2)) created,
-              count(*) filter (where canceled_at > now() - make_interval(days => $2)) canceled from subscriptions where ${f("", 1)}`, [conta, days]),
+export default async function Overview({ searchParams }: { searchParams: Promise<{ conta?: string }> }) {
+  const c = (await searchParams).conta || null;
+  const f = (col = "account_id") => `($1::text is null or ${col} = $1)`;
+  const admin = await requireAdmin();
+  // moeda principal: a que mais aparece nas assinaturas e, se não houver, nos pagamentos
+  const cur = (await one<{ m: string }>(`select currency m from (select currency from subscriptions where status in ('active','past_due') and currency is not null and ${f()} union all select currency from charges where status='succeeded' and ${f()}) x group by 1 order by count(*) desc limit 1`, [c]))?.m ?? "brl";
+  const [mrr, subs, dias, k, contas, saldos, recentes, todas] = await Promise.all([
+    q<{ currency: string; v: string }>(`select currency, sum(mrr_cents) v from subscriptions where status in ('active','past_due') and currency is not null and ${f()} group by 1`, [c]),
+    q<{ status: string; n: number }>(`select status, count(*)::int n from subscriptions where ${f()} group by 1`, [c]),
+    q<{ d: string; v: string; f: number }>(`select to_char(g.d,'YYYY-MM-DD') d, coalesce(sum(x.amount-x.amount_refunded) filter (where x.status='succeeded'),0) v, count(x.id) filter (where x.status='failed')::int f
+        from generate_series((now() at time zone 'America/Sao_Paulo')::date - 364, (now() at time zone 'America/Sao_Paulo')::date, interval '1 day') g(d) left join charges x on (x.created at time zone 'America/Sao_Paulo')::date=g.d::date and x.currency=$2 and ${f("x.account_id")} group by 1 order by 1`, [c, cur]),
+    one<Record<string, string>>(`select (select count(*) from stripe_accounts where ${f("id")}) contas, (select count(*) from stripe_accounts where key_enc is not null and ${f("id")}) com_chave, (select count(*) from stripe_accounts where charges_enabled and ${f("id")}) cobram,
+        (select max(last_sync_at) from stripe_accounts where ${f("id")}) ultima, (select coalesce(sum(customers_total),0) from stripe_accounts where ${f("id")}) clientes,
+        (select count(*) from charges where status='succeeded' and created > now()-interval '30 days' and ${f()}) pagos, (select count(*) from charges where status in ('succeeded','failed') and created > now()-interval '30 days' and ${f()}) tentativas,
+        (select count(*) from subscriptions where created > now()-interval '30 days' and ${f()}) novas, (select count(*) from subscriptions where canceled_at > now()-interval '30 days' and ${f()}) canceladas`, [c]),
+    q<{ id: string; nome: string; login: string; mrr: string; rev: string; n: number }>(`select a.id, a.display_name nome, coalesce(l.label,'Outro login') login, coalesce((select sum(mrr_cents) from subscriptions s where s.account_id=a.id and s.currency=$2 and s.status in ('active','past_due')),0) mrr,
+        coalesce((select sum(amount-amount_refunded) from charges x where x.account_id=a.id and x.currency=$2 and x.status='succeeded'),0) rev, (select count(*)::int from subscriptions s where s.account_id=a.id and s.status in ('active','past_due','trialing')) n
+        from stripe_accounts a left join stripe_logins l on l.email=a.dashboard_login where ${f("a.id")} order by 4 desc, 5 desc, lower(a.display_name)`, [c, cur]),
+    q<{ currency: string; a: string; p: string }>(`select currency, sum(available) a, sum(pending) p from balances where ${f()} group by 1 order by (currency=$2) desc, 2 desc`, [c, cur]),
+    q<any>(`select x.*, a.display_name nome from charges x join stripe_accounts a on a.id=x.account_id where ${f("x.account_id")} order by x.created desc limit 7`, [c]),
+    issues(),
   ]);
-
-  const subN = (s: string) => Number(subs.find((x) => x.status === s)?.n ?? 0);
-  const mrrMain = Number(mrr.find((m) => m.currency === cur)?.mrr ?? 0);
-  const otherMrr = mrr.filter((m) => m.currency !== cur && Number(m.mrr) > 0);
-  const delta = pct(Number(rev?.now), Number(rev?.prev));
-  const accName = conta ? byAcc.find((a) => a.id === conta)?.display_name : null;
-  const fmt = (v: number) => money(v, cur, { compact: true });
-  const periodHref = (p: string) => `/painel?${new URLSearchParams({ ...(conta ? { conta } : {}), periodo: p })}`;
-
+  const n = (x: string) => Number(k?.[x] ?? 0), sub = (...s: string[]) => subs.filter((x) => s.includes(x.status)).reduce((t, x) => t + x.n, 0);
+  const d = dias.map((x) => ({ d: x.d, v: Number(x.v), ruim: x.f > 0 })), soma = (l: typeof d) => l.reduce((s, x) => s + x.v, 0);
+  const r30 = soma(d.slice(-30)), a30 = soma(d.slice(-60, -30)), var30 = pct(r30, a30);
+  const M = Number(mrr.find((x) => x.currency === cur)?.v ?? 0), outras = mrr.filter((x) => x.currency !== cur && Number(x.v) > 0);
+  const pend = todas.filter((i) => !c || i.account_id === c), graves = pend.filter((i) => i.level === "bad").length, avisos = pend.filter((i) => i.level === "warn").length;
+  const sx = c ? `?conta=${encodeURIComponent(c)}` : "", fmt = { t: "moeda" as const, m: cur };
+  const vivas = sub("active", "trialing", "past_due", "unpaid");
   return (
-    <>
-      <PageHeader
-        title={accName ? accName : "Visão geral"}
-        desc={<>{num(accCount?.synced)} de {num(accCount?.total)} contas lidas pela API. Última leitura {ago(accCount?.last)}.</>}
-        actions={<><SyncButton accountId={conta ?? undefined} />{conta && <Link href={`/painel/contas/${conta}`} className="btn btn-ghost btn-sm py-1.5">Abrir conta <ChevronRight className="size-3.5" /></Link>}</>}
-      />
-
-      <div className="mb-5 flex gap-1 text-[13px]">
-        {Object.keys(PERIODS).map((p) => (
-          <Link key={p} href={periodHref(p)} className={`rounded-md px-2.5 py-1 font-medium ${String(days) === p ? "bg-indigo-50 text-indigo" : "text-slate hover:bg-soft"}`}>
-            {p === "365" ? "12 meses" : `${p} dias`}
-          </Link>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-2 gap-x-6 gap-y-6 rounded-lg border border-line bg-white p-5 md:grid-cols-3 xl:grid-cols-6">
-        <Stat label="MRR" value={money(mrrMain, cur)} sub={otherMrr.length ? otherMrr.map((m) => money(m.mrr, m.currency)).join(" + ") : `ARR ${money(mrrMain * 12, cur, { compact: true })}`} />
-        <Stat label={`Receita líquida, ${days} d`} value={money(rev?.now, cur)} sub={`${delta >= 0 ? "+" : ""}${delta.toFixed(1)}% sobre o período anterior`} tone={delta > 0 ? "up" : delta < 0 ? "down" : undefined} />
-        <Stat label="Assinaturas ativas" value={num(subN("active"))} sub={`${num(subN("trialing"))} em teste`} />
-        <Stat label="Atrasadas" value={num(subN("past_due") + subN("unpaid"))} sub={`${num(newSubs?.created)} novas e ${num(newSubs?.canceled)} canceladas em ${days} d`} />
-        <Stat label="Clientes" value={num(customers?.n)} sub="soma de todas as contas" />
-        <Stat label={`Falhas, ${days} d`} value={num(failed?.n)} sub={Number(failed?.n) ? money(failed?.total, cur) + " recusados" : "nenhuma cobrança recusada"} tone={Number(failed?.n) ? "down" : undefined} />
-      </div>
-
-      <div className="mt-5 grid gap-5 xl:grid-cols-3">
-        <Card className="xl:col-span-2" title={`Receita por dia, em ${cur.toUpperCase()}`} action={<span className="flex items-center gap-3 text-[12px] text-muted"><span className="flex items-center gap-1.5"><span className="h-0.5 w-3 bg-indigo" />atual</span><span className="flex items-center gap-1.5"><span className="h-0.5 w-3 border-t border-dashed border-faint" />anterior</span></span>}>
-          {series.some((s) => Number(s.v) || Number(s.v2)) ? (
-            <AreaChart data={series.map((s) => ({ d: s.d, v: Number(s.v), v2: Number(s.v2) }))} format={(v) => money(v, cur)} />
-          ) : (
-            <Empty title="Sem pagamentos neste período">Quando as contas receberem, o gráfico aparece aqui.</Empty>
-          )}
-          {Number(rev?.refunds) > 0 && <p className="mt-3 text-[12.5px] text-muted">Reembolsos no período: {money(rev?.refunds, cur)} (já descontados).</p>}
-        </Card>
-        <Card title="Saldo na Stripe">
-          {balances.length ? (
-            <ul className="space-y-3">
-              {balances.map((b) => (
-                <li key={b.currency} className="flex items-baseline justify-between gap-3">
-                  <span className="text-[13px] font-medium text-slate">{b.currency.toUpperCase()}</span>
-                  <span className="text-right">
-                    <span className="block text-[17px] font-semibold tabular">{money(b.available, b.currency)}</span>
-                    <span className="block text-[12px] text-muted tabular">{money(b.pending, b.currency)} pendente</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : <p className="text-[14px] text-slate">Nenhum saldo lido ainda.</p>}
-        </Card>
-      </div>
-
-      <div className="mt-5 grid gap-5 xl:grid-cols-2">
-        {!conta && (
-          <Card title={`MRR por conta (${cur.toUpperCase()})`} action={<Link href="/painel/contas" className="text-[13px] font-medium text-indigo">Todas as contas</Link>}>
-            {byAcc.some((a) => Number(a.mrr) > 0) ? (
-              <BarList format={(v) => fmt(v)} rows={byAcc.filter((a) => Number(a.mrr) > 0).slice(0, 10).map((a) => ({
-                label: <><AccountDot name={a.display_name} /> {a.display_name}</>, value: Number(a.mrr), href: `/painel?conta=${a.id}`,
-              }))} />
-            ) : <Empty title="Nenhuma assinatura recorrente ativa">As contas ainda não têm assinaturas pagas em {cur.toUpperCase()}.</Empty>}
-          </Card>
-        )}
-        <Card title="Precisa de atenção" className={conta ? "xl:col-span-2" : ""}>
-          {attention.length ? (
-            <ul className="divide-y divide-line-2">
-              {attention.map((t, i) => {
-                const meta = {
-                  erro: { I: XCircle, c: "text-bad", l: "Leitura com erro" },
-                  sem_chave: { I: KeyRound, c: "text-warn", l: "Sem chave de API" },
-                  webhook: { I: Webhook, c: "text-warn", l: "Webhook desligado" },
-                  cobranca_off: { I: CircleSlash, c: "text-bad", l: "Cobranças desativadas pela Stripe" },
-                  atrasada: { I: AlertTriangle, c: "text-warn", l: "Assinatura atrasada" },
-                }[t.kind as "erro"]!;
-                return (
-                  <li key={i}>
-                    <Link href={`/painel/contas/${t.id}`} className="flex items-start gap-3 py-2.5 hover:bg-soft">
-                      <meta.I className={`mt-0.5 size-4 shrink-0 ${meta.c}`} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[13.5px] font-medium">{t.display_name} <span className="font-normal text-slate">· {meta.l}</span></span>
-                        {t.detail && <span className="block truncate text-[12.5px] text-muted">{t.detail}</span>}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : <p className="text-[14px] text-slate">Nada pendente. Todas as contas leram sem erro.</p>}
-        </Card>
-      </div>
-
-      <Card className="mt-5" pad={false} title="Últimos pagamentos" action={<Link href={`/painel/pagamentos${conta ? `?conta=${conta}` : ""}`} className="text-[13px] font-medium text-indigo">Ver todos</Link>}>
-        {recent.length ? (
-          <div className="overflow-x-auto">
-            <table className="tbl">
-              <thead><tr><th className="num">Valor</th><th>Situação</th><th>Cliente</th><th>Conta</th><th>Data</th></tr></thead>
-              <tbody>
-                {recent.map((c) => {
-                  const st = CHARGE_STATUS[c.status] ?? { label: c.status, tone: "muted" as const };
-                  return (
-                    <tr key={c.id}>
-                      <td className="num font-medium">{money(c.amount, c.currency)}</td>
-                      <td><Badge tone={st.tone}>{st.label}</Badge></td>
-                      <td className="max-w-[260px] truncate text-slate">{c.customer_email ?? c.description ?? "—"}</td>
-                      <td><Link href={`/painel/contas/${c.account_id}`} className="hover:text-indigo">{c.display_name}</Link></td>
-                      <td className="whitespace-nowrap text-slate">{date(c.created, true)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        ) : <div className="p-5"><Empty title="Nenhum pagamento nos últimos 12 meses" /></div>}
-      </Card>
-    </>
+    <Bento>
+      <Heroi nome={admin.name} frase={<>Última leitura {ago(k?.ultima)}. {n("com_chave")} de {n("contas")} contas se atualizam sozinhas.</>} rotulo={`Receita em 30 dias, ${cur.toUpperCase()}`} valor={r30} fmt={fmt}
+        nota={a30 ? `${var30 >= 0 ? "+" : ""}${var30.toFixed(1).replace(".", ",")}% sobre antes` : undefined} notaBoa={a30 ? var30 >= 0 : undefined} dias={d.slice(-30)} unidade="receita por dia" acoes={<><SyncButton accountId={c ?? undefined} />{c && <Link href={`/painel/contas/${c}`} className="btn btn-ghost btn-sm">Abrir a conta</Link>}</>} />
+      <Leque titulo="Contas" acao={<Mais href="/painel/contas">Todas</Mais>} itens={contas.map((x) => ({ id: x.id, nome: x.nome, final: `${x.n} assin.`, detalhe: Number(x.mrr) ? "por mês em assinaturas" : "recebido em 12 meses", valor: money(Number(x.mrr) || x.rev, cur, { compact: true }), href: `/painel/contas/${x.id}` }))} />
+      <Medidor titulo="Saúde" href={`/painel/falhas${sx}`} medidas={[
+        { nome: "Pagos", valor: n("pagos"), total: n("tentativas"), texto: `${n("pagos")}/${n("tentativas")}`, nota: "cobranças aprovadas em 30 dias" },
+        { nome: "Em dia", valor: sub("active", "trialing"), total: vivas, texto: `${sub("active", "trialing")}/${vivas}`, nota: "assinaturas sem atraso" },
+        { nome: "Contas", valor: n("cobram"), total: n("contas"), texto: `${n("cobram")}/${n("contas")}`, nota: "contas liberadas para cobrar" },
+      ]} />
+      <Linha titulo={`Receita líquida, ${cur.toUpperCase()}`} dias={d} fmt={fmt} periodos={[7, 30, 90, 180]} />
+      <Partes titulo="Receita recorrente por mês" fmt={fmt} total={money(M, cur)} itens={contas.map((x) => ({ nome: x.nome, valor: Number(x.mrr), href: `/painel/contas/${x.id}` }))} acao={<Mais href={`/painel/assinaturas${sx}`} />} />
+      <Bloco titulo="Pendências" valor={graves ? num(graves) : num(pend.length)} texto={graves ? <>graves para resolver, mais {avisos} avisos</> : <>nenhuma grave, {avisos} avisos</>} href={`/painel/pendencias${sx}`} chamada="Resolver agora" />
+      <Tile titulo="Assinaturas" acao={<Mais href={`/painel/assinaturas${sx}`} />}><p className="font-mono text-[26px] font-semibold leading-none">{num(sub("active"))}</p><p className="mt-1 text-[12.5px] text-muted">ativas, e {num(sub("trialing"))} em teste</p>
+        <ul className="mt-4 space-y-1.5 text-[13px]">{[["Novas em 30 dias", num(n("novas"))], ["Canceladas em 30 dias", num(n("canceladas"))], ["Por ano, no ritmo de hoje", money(M * 12, cur, { compact: true })], ["Clientes nas contas", num(n("clientes"))], ...outras.map((o) => [`Também em ${o.currency.toUpperCase()}`, `${money(o.v, o.currency)}/mês`])].map(([a, b]) => <li key={a} className="flex justify-between gap-3"><span className="text-slate">{a}</span><span className="font-mono">{b}</span></li>)}</ul></Tile>
+      <Tile titulo="Saldo na Stripe" acao={<Mais href={`/painel/saldos${sx}`} />}>{saldos.length ? <ul className="space-y-3">{saldos.slice(0, 4).map((s) => <li key={s.currency}><p className="font-mono text-[20px] font-semibold tabular-nums">{money(s.a, s.currency)}</p><p className="text-[12px] text-muted">disponível, e {money(s.p, s.currency)} a liberar</p></li>)}</ul> : <p className="text-[13px] text-muted">Nenhum saldo lido ainda.</p>}</Tile>
+      <Tile titulo="Precisa de atenção" className="sm:col-span-2" acao={<Mais href={`/painel/pendencias${sx}`}>{`Todas (${pend.length})`}</Mais>}><ListaPendencias itens={pend.slice(0, 6)} /></Tile>
+      <Tile titulo="Últimos pagamentos" className="sm:col-span-2" acao={<Mais href={`/painel/pagamentos${sx}`} />}>
+        <ListaFatos itens={recentes.map((x) => ({ at: x.created, tipo: CHARGE_STATUS[x.status]?.label ?? x.status, tom: CHARGE_STATUS[x.status]?.tone, titulo: x.customer_email ?? x.description ?? "Sem identificação", detalhe: x.failure_message ? `${x.nome}. ${x.failure_message}` : x.nome, valor: money(x.amount, x.currency), href: `/painel/contas/${x.account_id}?aba=Pagamentos` }))} />
+      </Tile>
+    </Bento>
   );
 }

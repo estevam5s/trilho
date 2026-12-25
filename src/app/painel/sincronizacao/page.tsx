@@ -26,7 +26,7 @@ export default async function Sync() {
               <td><Link href={`/painel/contas/${r.account_id}`} className="font-medium hover:text-indigo">{r.display_name ?? r.account_id}</Link></td>
               <td><Badge tone={r.status === "ok" ? "ok" : r.status === "parcial" ? "warn" : r.status === "rodando" ? "info" : "bad"}>{r.status}</Badge>
                 {r.error && <span className="block max-w-[320px] truncate text-[11.5px] text-bad" title={r.error}>{r.error}</span>}</td>
-              <td className="text-[12.5px] text-slate">{Object.entries(r.counts ?? {}).map(([k, v]) => `${v} ${k}`).join(", ") || "—"}</td>
+              <td className="text-[12.5px] text-slate">{Object.entries(r.counts ?? {}).map(([k, v]) => `${v} ${k}`).join(", ") || "-"}</td>
               <td className="text-slate">{r.trigger}</td>
               <td className="whitespace-nowrap text-slate" title={date(r.started_at, true)}>{ago(r.started_at)}</td>
               <td className="tabular text-slate">{r.finished_at ? `${((new Date(r.finished_at).getTime() - new Date(r.started_at).getTime()) / 1000).toFixed(1)} s` : "…"}</td>

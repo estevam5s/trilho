@@ -43,8 +43,8 @@ export default async function Pagamentos({ searchParams }: { searchParams: Promi
                     <td className="num font-medium">{money(c.amount, c.currency)}{Number(c.amount_refunded) > 0 && <span className="block text-[11.5px] text-warn">-{money(c.amount_refunded, c.currency)} reembolso</span>}</td>
                     <td><Badge tone={st.tone}>{st.label}</Badge>{c.disputed && <span className="ml-1.5"><Badge tone="bad">contestação</Badge></span>}{c.failure_message && <span className="block max-w-[220px] truncate text-[11.5px] text-bad">{c.failure_message}</span>}</td>
                     <td><Link href={`/painel/contas/${c.account_id}?aba=Pagamentos`} className="text-slate hover:text-indigo">{c.display_name}</Link></td>
-                    <td className="max-w-[240px] truncate">{c.customer_email ?? c.description ?? "—"}</td>
-                    <td className="text-slate">{c.card_brand ? `${c.card_brand} •••• ${c.card_last4}` : "—"}</td>
+                    <td className="max-w-[240px] truncate">{c.customer_email ?? c.description ?? "-"}</td>
+                    <td className="text-slate">{c.card_brand ? `${c.card_brand} •••• ${c.card_last4}` : "-"}</td>
                     <td className="whitespace-nowrap text-slate">{date(c.created, true)}</td>
                   </tr>
                 );

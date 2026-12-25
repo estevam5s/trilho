@@ -10,7 +10,7 @@ export function money(cents: number | string | null | undefined, currency = "brl
 }
 export const num = (n: number | string | null | undefined) => new Intl.NumberFormat("pt-BR").format(Number(n ?? 0));
 export function date(d: Date | string | null | undefined, withTime = false) {
-  if (!d) return "—";
+  if (!d) return "-";
   return new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", year: "numeric", ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}), timeZone: "America/Sao_Paulo" }).format(new Date(d));
 }
 export function ago(d: Date | string | null | undefined) {

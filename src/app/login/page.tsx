@@ -6,9 +6,9 @@ import { COOKIE_ETAPA, currentAdmin } from "@/lib/auth";
 import { q } from "@/lib/db";
 import { estado, lerEtapa, metodosAceitos, type Tipo } from "@/lib/seguranca";
 import { EntrarSemSenha, SegundaEtapa } from "@/components/seguranca/entrar";
-import { TrilhoLogo } from "@/components/brand";
-import { Ribbon } from "@/components/site/canvas-fx";
+import { NAVEGACAO as N, Simbolo } from "@/components/painel/nav";
 import { LoginForm } from "./form";
+import { Slider } from "./slider";
 
 export const metadata: Metadata = { title: "Entrar" };
 export const dynamic = "force-dynamic";
@@ -17,22 +17,27 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (await currentAdmin()) redirect("/painel");
   const { next } = await searchParams;
   const destino = /^\/painel(\/|$)/.test(next ?? "") ? next! : "/painel";
-  const etapa = await lerEtapa((await cookies()).get(COOKIE_ETAPA)?.value);
+  const jar = await cookies();
+  const etapa = await lerEtapa(jar.get(COOKIE_ETAPA)?.value);
   const formas = etapa ? metodosAceitos(await estado(etapa.admin_id)) : [];
   const tipos = etapa ? [] : (await q<{ kind: Tipo }>("select distinct k.kind from webauthn_keys k left join admin_security s on s.admin_id=k.admin_id where k.kind='yubikey' or not coalesce(s.require_key,false) order by k.kind desc")).map((x) => x.kind);
   return (
-    <main className="relative min-h-screen overflow-hidden bg-soft">
-      <Ribbon className="pointer-events-none absolute inset-0 h-full w-full opacity-70" />
-      <div className="relative z-10 mx-auto flex min-h-screen max-w-[1100px] flex-col px-5 py-8">
-        <Link href="/" aria-label="Voltar ao site"><TrilhoLogo className="h-7 w-auto" /></Link>
-        <div className="flex flex-1 items-center">
-          <div className="w-full max-w-[440px] rounded-xl bg-white p-8 shadow-[0_30px_60px_-12px_rgba(50,50,93,.25),0_18px_36px_-18px_rgba(0,0,0,.3)] sm:p-10">
-            <h1 className="text-[24px] font-medium tracking-[-0.02em]">{etapa ? "Falta uma etapa" : <>Entre na sua conta</>}</h1>
-            <p className="mt-1.5 text-[14px] text-slate">{etapa ? "A senha está certa. Agora prove que é você." : "Acesso restrito ao administrador do portfólio."}</p>
-            <div className="mt-7">{etapa ? <SegundaEtapa formas={formas} destino={destino} /> : <><LoginForm next={next} /><EntrarSemSenha tipos={tipos} destino={destino} /></>}</div>
+    <main className="painel flex min-h-[700px] items-center justify-center p-4" data-marca={N.marca} data-tema={jar.get("painel_tema")?.value === "claro" ? "claro" : "escuro"}>
+      <div className="entrar-cartao grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-2xl border border-line bg-white shadow-2xl lg:h-[700px] lg:grid-cols-2">
+        <div className="hidden lg:block"><Slider imagens={N.imagens} /></div>
+        <div className="rolagem flex min-h-[640px] flex-col items-center overflow-y-auto p-8 md:p-12">
+          <div className="cascata my-auto w-full max-w-sm">
+            <Link href="/" aria-label={`Voltar ao site do ${N.nome}`} className="mb-6 inline-flex items-center gap-2 text-[14px] font-semibold"><Simbolo className="size-7" /> {N.nome}</Link>
+            <h1 className="mb-2 text-3xl font-bold tracking-tight">{etapa ? "Falta uma etapa" : "Que bom ter você de volta"}</h1>
+            <p className="mb-8 text-[15px] text-muted">{etapa ? "A senha está certa. Agora prove que é você." : "Entre com os seus dados para abrir o painel."}</p>
+            {etapa ? <SegundaEtapa formas={formas} destino={destino} /> : <>
+              {tipos.length > 0 && <EntrarSemSenha tipos={tipos} destino={destino} />}
+              {tipos.length > 0 && <div className="relative my-6 flex justify-center text-[11.5px]"><span className="absolute inset-x-0 top-1/2 border-t border-line" /><span className="relative bg-white px-2 text-muted">ou continue com a senha</span></div>}
+              <LoginForm next={next} />
+              <p className="mt-6 text-center text-[13px] text-muted">Não há cadastro aberto: só o administrador entra.</p>
+            </>}
           </div>
         </div>
-        <p className="text-[13px] text-muted">Não há cadastro aberto. Perdeu o acesso? A senha é redefinida direto no servidor.</p>
       </div>
     </main>
   );

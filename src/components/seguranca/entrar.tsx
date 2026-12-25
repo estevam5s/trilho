@@ -31,11 +31,10 @@ export function EntrarSemSenha({ tipos, destino }: { tipos: Tipo[]; destino: str
     setErro(r.error); setIndo(undefined);
   };
   return (
-    <div className={`mt-6 border-t pt-5 ${t.linha}`}>
-      <p className={`mb-3 text-[13px] ${t.suave}`}>Ou entre sem senha</p>
-      <div className="flex flex-wrap gap-2">
+    <div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(130px,1fr))]">
         {tipos.map((tipo) => { const I = ICONES[tipo]; return (
-          <button key={tipo} type="button" disabled={!!indo} onClick={() => entrar(tipo)} className={`${t.secundario} min-w-[130px] flex-1 justify-center`}>
+          <button key={tipo} type="button" disabled={!!indo} onClick={() => entrar(tipo)} className={`${t.secundario} w-full justify-center`}>
             {indo === tipo ? <Loader2 className="size-4 animate-spin" /> : <I className="size-4" />} {tipo === "yubikey" ? "YubiKey" : "Biometria"}
           </button>
         ); })}

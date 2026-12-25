@@ -57,7 +57,7 @@ export default async function Projeto({ params, searchParams }: { params: Promis
         <Card title="Onde fica">
           <dl className="space-y-2.5 text-[13.5px]">
             {[["Pasta no HD", p.local_path], ["Deploy", p.deploy], ["Site", p.site_url], ["Repositório", p.repo_url]].map(([k, v]) => (
-              <div key={k}><dt className="text-[12px] text-muted">{k}</dt><dd className="break-all font-mono text-[12.5px]">{v || "—"}</dd></div>
+              <div key={k}><dt className="text-[12px] text-muted">{k}</dt><dd className="break-all font-mono text-[12.5px]">{v || "-"}</dd></div>
             ))}
           </dl>
           {p.description && <p className="mt-4 border-t border-line-2 pt-4 text-[13.5px] text-slate">{p.description}</p>}
