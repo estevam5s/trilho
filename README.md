@@ -11,7 +11,7 @@
 
 O Trilho lê produtos, preços, assinaturas, pagamentos, saldo, repasses e webhooks de cada conta e guarda cifradas as variáveis de ambiente de cada projeto. Só lê a Stripe, com requisições GET: não cria cobrança, produto nem reembolso.
 
-[Abrir](https://stripe.sysresearch.com.br) · [Painel](https://stripe.sysresearch.com.br/painel) · [Segurança](#segurança) · [Publicar](#publicar)
+[Abrir](https://trilho.sysresearch.com.br) · [Painel](https://trilho.sysresearch.com.br/painel) · [Segurança](#segurança) · [Publicar](#publicar)
 
 ![Next.js 16](https://img.shields.io/badge/Next.js_16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![React 19](https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=white)
@@ -256,7 +256,7 @@ Para voltar: `docker tag trilho:anterior trilho:1` e repetir o `docker run` do s
 
 - **Administrador novo ou senha esquecida**: `docker exec -e ADMIN_EMAIL=... -e ADMIN_NAME=... -e ADMIN_PASSWORD=... trilho node scripts/criar-admin.mjs`.
 - **Perdeu todas as camadas**: `docker exec -e ADMIN_EMAIL=... trilho node scripts/tirar-camadas.mjs`.
-- **Saúde**: `https://stripe.sysresearch.com.br/healthz`.
+- **Saúde**: `https://trilho.sysresearch.com.br/healthz`.
 
 ## Problemas comuns
 

@@ -1,4 +1,4 @@
-# 21/12/2026: Trilho (DNS criado no Registro.br em 21/12) (contêiner trilho, /opt/trilho). DNS no Registro.br: A stripe.sysresearch.com.br -> 77.216.203.35
+# 21/12/2026: Trilho (DNS criado no Registro.br em 21/12) (contêiner trilho, /opt/trilho). DNS no Registro.br: A trilho.sysresearch.com.br -> 77.216.203.35
 http:
   middlewares:
     trilho-ratelimit:
@@ -6,17 +6,37 @@ http:
         average: 20
         period: 1s
         burst: 40
+    # endereço antigo (stripe): leva ao novo. O nome da empresa no endereço podia parecer página falsa dela
+    trilho-antigo:
+      redirectRegex:
+        regex: "^https?://stripe\\.sysresearch\\.com\\.br/(.*)"
+        replacement: "https://trilho.sysresearch.com.br/${1}"
+        permanent: true
   routers:
-    https-trilho-stripe:
+    https-trilho-antigo:
       rule: "Host(`stripe.sysresearch.com.br`)"
+      service: trilho
+      entryPoints: [https]
+      priority: 100
+      middlewares: [trilho-antigo]
+      tls:
+        certResolver: letsencrypt
+    http-trilho-antigo:
+      rule: "Host(`stripe.sysresearch.com.br`)"
+      service: trilho
+      entryPoints: [http]
+      priority: 100
+      middlewares: [trilho-antigo]
+    https-trilho-oficial:
+      rule: "Host(`trilho.sysresearch.com.br`)"
       service: trilho
       entryPoints: [https]
       priority: 100
       middlewares: [compressao-estevam@file, trilho-ratelimit]
       tls:
         certResolver: letsencrypt
-    http-trilho-stripe:
-      rule: "Host(`stripe.sysresearch.com.br`)"
+    http-trilho-oficial:
+      rule: "Host(`trilho.sysresearch.com.br`)"
       service: trilho
       entryPoints: [http]
       priority: 100
