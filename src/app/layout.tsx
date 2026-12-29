@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import Abertura from "@/components/abertura";
 
 export const metadata: Metadata = {
   title: { default: "Trilho · todas as contas Stripe num painel", template: "%s · Trilho" },
@@ -16,7 +17,7 @@ export const viewport: Viewport = { themeColor: "#533afd" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body className="min-h-screen font-sans">{children}</body>
+      <body className="min-h-screen font-sans"><Abertura />{children}</body>
     </html>
   );
 }
