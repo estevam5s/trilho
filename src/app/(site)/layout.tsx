@@ -1,3 +1,4 @@
+import ChatSistema from "@/components/chat-sistema";
 import type { Metadata } from "next";
 import Script from "next/script";
 import { SiteFooter, SiteHeader } from "@/components/site/chrome";
@@ -20,6 +21,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <SiteHeader />
       <main id="conteudo">{children}</main>
       <SiteFooter />
+      <ChatSistema />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ficha) }} />
       {/* audiência do portal de sistemas: sem cookie, e só no site público */}
       <Script src="https://sistemas.estevamsouza.com.br/m.js" data-s="trilho.sysresearch.com.br" strategy="afterInteractive" />

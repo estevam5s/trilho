@@ -2,7 +2,7 @@
  *  Só descreve o que o sistema faz hoje: mudou o sistema, mude aqui. Revise com um advogado antes de vender o serviço. */
 export type Secao = { h: string; p?: string[]; l?: string[] };
 export type DocLegal = { slug: string; titulo: string; resumo: string; endereco?: string; secoes?: Secao[] };
-export const LEGAL_DATA = "25 de dezembro de 2026";
+export const LEGAL_DATA = "29 de dezembro de 2026";
 export const LEGAL_ISO = "2026-12-25";
 export const LEGAL: DocLegal[] = [
   {
@@ -69,6 +69,7 @@ export const LEGAL: DocLegal[] = [
         p: [
           "Medição de audiência própria, sem cookie: página vista, cliques contados, tempo de tela, site de origem, tipo de aparelho e país, estado e cidade aproximados. O endereço IP é usado só na hora para achar a região e não é guardado; o código que evita contar a mesma pessoa duas vezes muda todo dia. O que você digita não é lido, e o sinal de privacidade do navegador (Global Privacy Control) desliga a medição.",
           "O servidor também registra IP, horário e endereço pedido, para segurança e para resolver defeitos.",
+          "Conversa do chat: o que você escrever, os arquivos que mandar e o e-mail, se você deixar. Serve para responder e retomar o assunto, e fica no servidor de atendimento do responsável (Chatwoot, na Contabo). Não mande senha nem documento.",
           "Base legal: legítimo interesse (LGPD, art. 7º, IX)."
         ]
       },
@@ -120,6 +121,7 @@ export const LEGAL: DocLegal[] = [
         h: "1. Visitando o site",
         p: [
           "As páginas públicas não gravam cookie. Por isso não há aviso pedindo permissão.",
+          "Se você mandar mensagem no chat, o navegador guarda o código da conversa, para você continuar de onde parou. Sem mensagem, nada é guardado pelo chat.",
           "Medição de audiência própria, sem cookie: página vista, cliques contados, tempo de tela, site de origem, tipo de aparelho e país, estado e cidade aproximados. O endereço IP é usado só na hora para achar a região e não é guardado; o código que evita contar a mesma pessoa duas vezes muda todo dia. O que você digita não é lido, e o sinal de privacidade do navegador (Global Privacy Control) desliga a medição."
         ]
       },
@@ -289,6 +291,7 @@ export const LEGAL: DocLegal[] = [
       {
         h: "1. Prazos",
         l: [
+          "Mensagens do chat: até serem apagadas pelo responsável ou a pedido.",
           "Cobranças, assinaturas e e-mails lidos da Stripe: enquanto a conta estiver cadastrada. Tirar a conta do painel apaga o que foi lido dela. A guarda fiscal do pagamento é da Stripe e do sistema que vendeu, não do Trilho."
         ]
       },
