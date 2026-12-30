@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronRight, Menu, X } from "lucide-react";
+import { Acesso } from "@/components/site/acesso";
 import { TrilhoLogo } from "@/components/brand";
 import { LEGAL_LINKS } from "@/lib/legal-links";
 
@@ -27,11 +28,7 @@ export function SiteHeader() {
         <nav className="hidden items-center gap-7 text-[15px] font-medium text-ink lg:flex">
           {NAV.map((n) => <Link key={n.href} href={n.href} className="hover:text-slate">{n.label}</Link>)}
         </nav>
-        <div className="ml-auto hidden items-center gap-2 lg:flex">
-          <a href="/painel" className="btn btn-ghost">Painel</a>
-          <a href="/login" className="btn btn-primary">Entrar <ChevronRight className="chev size-4" /></a>
-        </div>
-        <a href="/login" className="btn btn-primary ml-auto lg:hidden">Entrar</a>
+        <Acesso className="btn btn-primary ml-auto"><ChevronRight className="chev size-4" /></Acesso>
         <button className="-ml-5 rounded-md p-2 lg:hidden" aria-label={open ? "Fechar menu" : "Abrir menu"} onClick={() => setOpen(!open)}>
           {open ? <X className="size-6" /> : <Menu className="size-6" />}
         </button>
@@ -43,10 +40,7 @@ export function SiteHeader() {
               {n.label} <ChevronRight className="size-4 text-faint" />
             </Link>
           ))}
-          <div className="mt-5 grid grid-cols-2 gap-2">
-            <a href="/painel" className="btn btn-ghost justify-center">Painel</a>
-            <a href="/login" className="btn btn-primary justify-center">Entrar</a>
-          </div>
+          <Acesso longo className="btn btn-primary mt-5 w-full justify-center" />
         </div>
       )}
     </header>
@@ -57,7 +51,7 @@ export function SiteFooter() {
   const cols = [
     { t: "Produto", l: [["Visão geral", "/produto"], ["Como funciona", "/#como-funciona"], ["Novidades", "/changelog"]] },
     { t: "Segurança", l: [["Como as chaves são guardadas", "/seguranca#chaves"], ["Acesso ao painel", "/seguranca#acesso"], ["Somente leitura", "/seguranca#leitura"]] },
-    { t: "Acesso", l: [["Entrar", "/login"], ["Painel", "/painel"]] },
+    { t: "Acesso", l: [["Entrar", "/login"]] },
     { t: "Documentos", l: LEGAL_LINKS.map(([h, t]) => [t, h]) },
   ];
   return (
