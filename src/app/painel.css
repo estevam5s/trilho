@@ -74,3 +74,8 @@
   .bento > *, .bento-traco, .entrar-cartao, .cascata > * { animation: none !important; }
   .slide { transition: opacity .2s; transform: none !important; }
 }
+
+/* ir para (⌘K) */
+@keyframes paleta-abre { from { opacity: 0; transform: translateY(-10px) scale(.98); } }
+.paleta[open] { animation: paleta-abre .22s cubic-bezier(.22,1,.36,1) both; }
+@media (prefers-reduced-motion: reduce) { .paleta[open] { animation: none; } }

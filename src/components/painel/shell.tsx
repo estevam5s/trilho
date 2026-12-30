@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, ChevronsUpDown, Check, LogOut, Menu, ExternalLink, Moon, Sun, X } from "lucide-react";
+import { Paleta } from "./paleta";
 import { NAV, NAVEGACAO as N, Simbolo } from "./nav";
 
 type Acc = { id: string; display_name: string; login: string };
@@ -14,12 +15,14 @@ export function Shell({ accounts, admin, children, logout, tema: inicial }: {
   const sp = useSearchParams();
   const [open, setOpen] = useState(false);
   const [tema, setTema] = useState(inicial);
+  const [paleta, setPaleta] = useState(false);
   const busca = useRef<HTMLInputElement>(null);
   useEffect(() => setOpen(false), [path]);
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
-      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !el.isContentEditable)) { e.preventDefault(); busca.current?.focus(); }
+      if (e.key === "k" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); setPaleta((v) => !v); }
+      if ((e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !el.isContentEditable)) { e.preventDefault(); busca.current?.focus(); }
       if (e.key === "Escape") setOpen(false);
     };
     document.addEventListener("keydown", on); return () => document.removeEventListener("keydown", on);
@@ -50,6 +53,7 @@ export function Shell({ accounts, admin, children, logout, tema: inicial }: {
 
   return (
     <div className="painel" data-marca={N.marca} data-tema={tema}>
+      <Paleta aberta={paleta} fechar={() => setPaleta(false)} accounts={accounts} leva={leva} trocarTema={trocar} tema={tema} />
       <aside className="fixed inset-y-3 left-3 z-30 hidden w-[244px] rounded-[26px] border border-line bg-white lg:block">{side}</aside>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
@@ -66,10 +70,11 @@ export function Shell({ accounts, admin, children, logout, tema: inicial }: {
             <input ref={busca} name="q" aria-label={N.busca} placeholder={N.busca} className="h-10 w-full rounded-full border border-line bg-white pl-10 pr-10 text-[13.5px] placeholder:text-faint" />
             <kbd className="pointer-events-none absolute right-3.5 top-1/2 hidden -translate-y-1/2 rounded border border-line px-1.5 font-mono text-[11px] text-faint sm:block">/</kbd>
           </form>
-          <button onClick={trocar} className="ml-auto grid size-10 shrink-0 place-items-center rounded-full border border-line bg-white text-slate hover:text-ink" aria-label={tema === "claro" ? "Usar tema escuro" : "Usar tema claro"} title={tema === "claro" ? "Tema escuro" : "Tema claro"}>{tema === "claro" ? <Moon className="size-4" /> : <Sun className="size-4" />}</button>
+          <button onClick={() => setPaleta(true)} className="ml-auto hidden h-10 shrink-0 items-center gap-2 rounded-full border border-line bg-white px-4 text-[13px] text-slate hover:text-ink md:flex">Ir para <kbd className="font-mono text-[11px] text-faint">⌘K</kbd></button>
+          <button onClick={trocar} className="grid max-md:ml-auto size-10 shrink-0 place-items-center rounded-full border border-line bg-white text-slate hover:text-ink" aria-label={tema === "claro" ? "Usar tema escuro" : "Usar tema claro"} title={tema === "claro" ? "Tema escuro" : "Tema claro"}>{tema === "claro" ? <Moon className="size-4" /> : <Sun className="size-4" />}</button>
           <Link href="/" className="hidden h-10 shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-4 text-[13px] text-slate hover:text-ink sm:flex">Site <ExternalLink className="size-3.5" /></Link>
         </header>
-        <main className="mx-auto min-w-0 max-w-[1320px] px-3 pb-12 pt-2 sm:px-5">{children}</main>
+        <main className="w-full min-w-0 px-3 pb-12 pt-2 sm:px-5">{children}</main>
       </div>
     </div>
   );
