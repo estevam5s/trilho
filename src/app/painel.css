@@ -79,3 +79,23 @@
 @keyframes paleta-abre { from { opacity: 0; transform: translateY(-10px) scale(.98); } }
 .paleta[open] { animation: paleta-abre .22s cubic-bezier(.22,1,.36,1) both; }
 @media (prefers-reduced-motion: reduce) { .paleta[open] { animation: none; } }
+
+/* menu lateral: a largura dele e o recuo do conteúdo usam a mesma medida e a mesma curva, então andam juntos */
+.painel { --menu: 70px; --menu-t: .28s cubic-bezier(.22,1,.36,1); }
+.painel[data-menu="aberto"] { --menu: 246px; }
+.lateral { width: var(--menu); transition: width var(--menu-t); }
+.lat-rot { white-space: nowrap; transition: opacity .2s, transform var(--menu-t); }
+.lat-item { position: relative; display: flex; height: 36px; align-items: center; gap: 12px; margin-bottom: 2px; padding: 0 15px; border-radius: 12px; font-size: 13.5px; font-weight: 500; color: var(--color-slate); transition: background-color .15s, color .15s; }
+.lat-item:hover { background: var(--color-soft); color: var(--color-ink); }
+.lat-item > svg { transition: transform .25s cubic-bezier(.3,1.5,.5,1); }
+.lat-item:hover > svg { transform: scale(1.1); }
+.lat-item[aria-current="page"] { background: color-mix(in oklch, var(--acento) 15%, var(--color-white)); color: var(--color-ink); }
+.lat-item[aria-current="page"] > svg { color: var(--acento-texto); }
+.lat-item[aria-current="page"]::before { content: ""; position: absolute; left: 3px; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--acento); }
+.lat-grupo { position: relative; display: flex; height: 26px; align-items: center; margin-top: 8px; padding: 0 15px; font-size: 11.5px; font-weight: 500; color: var(--color-faint); }
+.lateral .lat-grupo::before { content: ""; position: absolute; left: 15px; width: 18px; top: 50%; height: 1px; background: var(--color-line); opacity: 0; transition: opacity .2s; }
+.painel[data-menu="fechado"] .lateral .lat-grupo::before { opacity: 1; }
+.painel[data-menu="fechado"] .lateral .lat-rot { opacity: 0; pointer-events: none; transform: translateX(-6px); }
+.painel[data-menu="fechado"] .lateral .rolagem { scrollbar-width: none; }
+@media (min-width: 1024px) { .corpo { padding-left: calc(var(--menu) + 20px); transition: padding-left var(--menu-t); } }
+@media (prefers-reduced-motion: reduce) { .painel { --menu-t: 0s; } .lat-item > svg, .lat-rot { transition: none; } }

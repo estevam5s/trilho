@@ -31,7 +31,8 @@ export function SiteHeader() {
           <a href="/painel" className="btn btn-ghost">Painel</a>
           <a href="/login" className="btn btn-primary">Entrar <ChevronRight className="chev size-4" /></a>
         </div>
-        <button className="ml-auto rounded-md p-2 lg:hidden" aria-label={open ? "Fechar menu" : "Abrir menu"} onClick={() => setOpen(!open)}>
+        <a href="/login" className="btn btn-primary ml-auto lg:hidden">Entrar</a>
+        <button className="-ml-5 rounded-md p-2 lg:hidden" aria-label={open ? "Fechar menu" : "Abrir menu"} onClick={() => setOpen(!open)}>
           {open ? <X className="size-6" /> : <Menu className="size-6" />}
         </button>
       </div>
