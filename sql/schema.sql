@@ -294,3 +294,49 @@ create table if not exists login_steps (
   fails      int not null default 0,
   expires_at timestamptz not null
 );
+
+-- 2.3: descontos, contestações, reembolsos, faturas, cupons, taxas, histórico e metas
+alter table stripe_accounts add column if not exists nome_editado boolean not null default false;
+alter table stripe_accounts add column if not exists extras jsonb not null default '{}'::jsonb; -- o que a chave deixou ler
+alter table subscriptions add column if not exists valor_mes bigint not null default 0;          -- por mês, já com desconto, em qualquer situação
+alter table subscriptions add column if not exists cheio_mes bigint not null default 0;          -- por mês, sem desconto
+alter table subscriptions add column if not exists ended_at timestamptz;
+alter table subscriptions add column if not exists cupom text;
+
+create table if not exists disputes (
+  id text primary key, account_id text not null references stripe_accounts(id) on delete cascade, charge_id text,
+  amount bigint not null, currency text not null, reason text, status text not null, due_by timestamptz,
+  enviada boolean not null default false, created timestamptz, synced_at timestamptz not null default now()
+);
+create index if not exists disputes_account on disputes (account_id);
+create table if not exists refunds (
+  id text primary key, account_id text not null references stripe_accounts(id) on delete cascade, charge_id text,
+  amount bigint not null, currency text not null, reason text, status text, falha text, created timestamptz
+);
+create index if not exists refunds_account on refunds (account_id, created desc);
+create table if not exists invoices (
+  id text primary key, account_id text not null references stripe_accounts(id) on delete cascade, numero text,
+  customer_email text, customer_name text, status text not null, valor bigint not null default 0, falta bigint not null default 0,
+  currency text not null, tentativas int not null default 0, proxima timestamptz, vence timestamptz, url text, created timestamptz
+);
+create index if not exists invoices_account on invoices (account_id);
+create table if not exists coupons (
+  account_id text not null references stripe_accounts(id) on delete cascade, id text not null, nome text, percent numeric,
+  amount bigint, currency text, duracao text, meses int, maximo int, usos int not null default 0, ate timestamptz,
+  valido boolean not null default true, codigos jsonb not null default '[]'::jsonb, created timestamptz, primary key (account_id, id)
+);
+create table if not exists fees (
+  id text primary key, account_id text not null references stripe_accounts(id) on delete cascade, tipo text not null,
+  amount bigint not null, fee bigint not null, net bigint not null, currency text not null, created timestamptz not null
+);
+create index if not exists fees_account on fees (account_id, created desc);
+-- uma foto por dia da receita recorrente: a Stripe só mostra a de agora
+create table if not exists mrr_dias (
+  dia date not null, account_id text not null references stripe_accounts(id) on delete cascade, currency text not null,
+  mrr bigint not null default 0, ativas int not null default 0, teste int not null default 0, atrasadas int not null default 0,
+  primary key (dia, account_id, currency)
+);
+create table if not exists metas (
+  mes date not null, currency text not null, valor bigint not null check (valor > 0), updated_at timestamptz not null default now(),
+  primary key (mes, currency)
+);

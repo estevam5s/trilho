@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { limpar, paginaDe } from "@/lib/params";
 import { q, one } from "@/lib/db";
 import { num } from "@/lib/format";
 import { PageHeader } from "@/components/painel/ui";
@@ -12,7 +13,7 @@ const PER = 40;
 const frase = (s: string) => { const t = s.replaceAll("_", " "); return t.charAt(0).toUpperCase() + t.slice(1); };
 
 export default async function Atividade({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  const s = await searchParams; const p = { tipo: s.tipo ?? "", q: s.q ?? "" }; const pag = Math.max(1, Math.floor(Number(s.pagina)) || 1);
+  const s = limpar(await searchParams); const p = { tipo: s.tipo ?? "", q: s.q ?? "" }; const pag = paginaDe(s.pagina);
   const tudo = `(
     select l.at, 'acao' tipo, l.action titulo, l.target alvo, coalesce(a.name,'sistema') || coalesce(', ' || l.ip,'') detalhe, 'info' tom from audit_log l left join admins a on a.id=l.admin_id
     union all select r.started_at, 'leitura', 'Leitura ' || coalesce(r.status,'em andamento'), coalesce(c.display_name, 'todas'), coalesce(r.error, 'origem: ' || r.trigger), case r.status when 'ok' then 'ok' when 'erro' then 'bad' else 'warn' end from sync_runs r left join stripe_accounts c on c.id=r.account_id

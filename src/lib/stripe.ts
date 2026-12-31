@@ -1,6 +1,6 @@
 import "server-only";
 
-const API = "https://api.stripe.com/v1/";
+const API = process.env.NODE_ENV !== "production" && process.env.STRIPE_FALSA || "https://api.stripe.com/v1/"; // o endereço falso só existe na prova local
 const VERSION = "2024-06-20";
 
 export class StripeError extends Error {
@@ -12,12 +12,15 @@ export async function sget<T = any>(key: string, path: string, params: Record<st
   const url = new URL(API + path);
   for (const [k, v] of Object.entries(params)) url.searchParams.append(k, String(v));
   for (let attempt = 0; attempt < 3; attempt++) {
-    const r = await fetch(url, {
-      headers: { Authorization: `Bearer ${key}`, "Stripe-Version": VERSION },
-      cache: "no-store",
-      signal: AbortSignal.timeout(25_000),
-    });
-    if (r.status === 429) { await new Promise((s) => setTimeout(s, 1500 * (attempt + 1))); continue; }
+    let r: Response;
+    try {
+      r = await fetch(url, { headers: { Authorization: `Bearer ${key}`, "Stripe-Version": VERSION }, cache: "no-store", signal: AbortSignal.timeout(25_000) });
+    } catch (e) {
+      if (attempt === 2) throw new StripeError(0, (e as Error).name === "TimeoutError" ? "a Stripe demorou demais para responder" : "sem conexão com a Stripe");
+      await new Promise((s) => setTimeout(s, 1500 * (attempt + 1))); continue;
+    }
+    // só leitura, então repetir é seguro
+    if (r.status === 429 || (r.status >= 500 && attempt < 2)) { await new Promise((s) => setTimeout(s, 1500 * (attempt + 1))); continue; }
     const body = await r.json().catch(() => ({}));
     if (!r.ok) throw new StripeError(r.status, body?.error?.message || `HTTP ${r.status}`);
     return body as T;

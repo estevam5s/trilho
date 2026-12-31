@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { limpar, paginaDe } from "@/lib/params";
 import Link from "next/link";
 import { q, one } from "@/lib/db";
 import { date, money, num } from "@/lib/format";
@@ -12,7 +13,7 @@ const PER = 50;
 const ST: Record<string, { l: string; t: "ok" | "info" | "bad" | "muted" }> = { paid: { l: "No banco", t: "ok" }, pending: { l: "Agendado", t: "info" }, in_transit: { l: "A caminho", t: "info" }, failed: { l: "Falhou", t: "bad" }, canceled: { l: "Cancelado", t: "muted" } };
 
 export default async function Saques({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  const s = await searchParams; const p = { conta: s.conta ?? "", estado: s.estado ?? "" }; const pag = Math.max(1, Math.floor(Number(s.pagina)) || 1);
+  const s = limpar(await searchParams); const p = { conta: s.conta ?? "", estado: s.estado ?? "" }; const pag = paginaDe(s.pagina);
   const w = "($1='' or p.account_id=$1) and ($2='' or p.status=$2 or ($2='caminho' and p.status in ('pending','in_transit')))";
   const [l, t, m] = await Promise.all([
     q<any>(`select p.*, a.display_name nome from payouts p join stripe_accounts a on a.id=p.account_id where ${w} order by coalesce(p.arrival_date,p.created) desc limit ${PER} offset $3`, [p.conta, p.estado, (pag - 1) * PER]),

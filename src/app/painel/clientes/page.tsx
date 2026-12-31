@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { limpar, paginaDe } from "@/lib/params";
 import Link from "next/link";
 import { q, one } from "@/lib/db";
 import { ago, date, money, num, SUB_STATUS } from "@/lib/format";
@@ -13,7 +14,7 @@ const PER = 50;
 const ORDEM: Record<string, string> = { "": "k.total desc", mrr: "k.mrr desc, k.total desc", recente: "coalesce(k.ultimo,k.primeiro) desc nulls last", antigo: "k.primeiro nulls last" };
 
 export default async function Clientes({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  const s = await searchParams; const p = { conta: s.conta ?? "", tipo: s.tipo ?? "", ordem: Object.hasOwn(ORDEM, s.ordem ?? "") ? s.ordem ?? "" : "", q: s.q ?? "" }; const pag = Math.max(1, Math.floor(Number(s.pagina)) || 1);
+  const s = limpar(await searchParams); const p = { conta: s.conta ?? "", tipo: s.tipo ?? "", ordem: Object.hasOwn(ORDEM, s.ordem ?? "") ? s.ordem ?? "" : "", q: s.q ?? "" }; const pag = paginaDe(s.pagina);
   const w = `($1='' or k.account_id=$1) and ($2='' or ($2='assinante' and k.situacao in ('active','trialing','past_due')) or ($2='avulso' and k.situacao is null) or ($2='perdido' and k.situacao='canceled') or ($2='falha' and k.falhas>0)) and ($3='' or k.email ilike '%'||$3||'%' or k.nome ilike '%'||$3||'%')`;
   const v = [p.conta, p.tipo, p.q];
   const [l, t, moedas] = await Promise.all([
@@ -34,7 +35,7 @@ export default async function Clientes({ searchParams }: { searchParams: Promise
       <div className="mb-3 mt-4 flex flex-wrap items-center gap-2"><Filtros base="/painel/clientes" params={p} chave="tipo" opcoes={[["", "Todos"], ["assinante", "Assinantes"], ["avulso", "Só pagamento avulso"], ["perdido", "Cancelaram"], ["falha", "Com cobrança recusada"]]} /><Pesquisa params={p} valor={p.q} dica="E-mail ou nome" /></div>
       <div className="mb-4"><Filtros base="/painel/clientes" params={p} chave="ordem" opcoes={[["", "Quem mais pagou"], ["mrr", "Maior mensalidade"], ["recente", "Mais recentes"], ["antigo", "Mais antigos"]]} /></div>
       {l.length ? <><TableWrap><table className="tbl"><thead><tr><th>Cliente</th><th>Conta</th><th className="num">Total em 12 meses</th><th className="num">Por mês</th><th className="num">Pagamentos</th><th>Assinatura</th><th>Desde</th><th>Último</th></tr></thead>
-        <tbody>{l.map((k) => <tr key={k.account_id + k.email + k.currency}><td className="max-w-[260px]"><Link href={`/painel/pagamentos?${new URLSearchParams({ conta: k.account_id, q: k.email })}`} className="block truncate font-medium hover:underline">{k.nome ?? k.email}</Link>{k.nome && <span className="block truncate text-[12px] text-muted">{k.email}</span>}</td><td><Link href={`/painel/contas/${k.account_id}`} className="text-slate hover:text-ink">{k.conta}</Link></td><td className="num font-medium">{money(k.total, k.currency)}</td><td className="num">{Number(k.mrr) ? money(k.mrr, k.currency) : "-"}</td><td className="num">{num(k.pagos)}{k.falhas > 0 && <span className="block text-[11.5px] text-bad">{num(k.falhas)} recusados</span>}</td><td>{k.situacao ? <Badge tone={SUB_STATUS[k.situacao]?.tone}>{SUB_STATUS[k.situacao]?.label ?? k.situacao}</Badge> : <span className="text-muted">não assina</span>}</td><td className="whitespace-nowrap text-slate">{date(k.primeiro)}</td><td className="whitespace-nowrap text-slate">{k.ultimo ? ago(k.ultimo) : "-"}</td></tr>)}</tbody></table></TableWrap>
+        <tbody>{l.map((k) => <tr key={k.account_id + k.email + k.currency}><td className="max-w-[260px]"><Link href={`/painel/clientes/ver?${new URLSearchParams({ email: k.email })}`} className="block truncate font-medium hover:underline">{k.nome ?? k.email}</Link>{k.nome && <span className="block truncate text-[12px] text-muted">{k.email}</span>}</td><td><Link href={`/painel/contas/${k.account_id}`} className="text-slate hover:text-ink">{k.conta}</Link></td><td className="num font-medium">{money(k.total, k.currency)}</td><td className="num">{Number(k.mrr) ? money(k.mrr, k.currency) : "-"}</td><td className="num">{num(k.pagos)}{k.falhas > 0 && <span className="block text-[11.5px] text-bad">{num(k.falhas)} recusados</span>}</td><td>{k.situacao ? <Badge tone={SUB_STATUS[k.situacao]?.tone}>{SUB_STATUS[k.situacao]?.label ?? k.situacao}</Badge> : <span className="text-muted">não assina</span>}</td><td className="whitespace-nowrap text-slate">{date(k.primeiro)}</td><td className="whitespace-nowrap text-slate">{k.ultimo ? ago(k.ultimo) : "-"}</td></tr>)}</tbody></table></TableWrap>
         <Pager page={pag} total={n("n")} per={PER} base="/painel/clientes" params={p} /></> : <Empty title="Nenhum cliente com esse filtro" />}
     </>
   );

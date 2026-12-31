@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { limpar } from "@/lib/params";
 import Link from "next/link";
 import { q } from "@/lib/db";
 import { money, num, ago } from "@/lib/format";
@@ -17,7 +18,7 @@ type Row = {
 };
 
 export default async function Contas({ searchParams }: { searchParams: Promise<{ filtro?: string; q?: string }> }) {
-  const { filtro = "todas", q: term = "" } = await searchParams;
+  const { filtro = "todas", q: term = "" } = limpar(await searchParams);
   const rows = await q<Row>(
     `select a.id, a.display_name, a.key_kind, a.key_mask, a.source, a.last_sync_at, a.last_sync_status, a.customers_total, a.charges_enabled, a.dashboard_login,
        p.name project, p.slug project_slug, a.logo is not null has_logo,

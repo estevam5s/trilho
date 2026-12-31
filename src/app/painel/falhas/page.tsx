@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { limpar } from "@/lib/params";
 import Link from "next/link";
 import { q } from "@/lib/db";
 import { date, money, num } from "@/lib/format";
@@ -9,14 +10,14 @@ import { Filtros } from "@/components/painel/listas";
 export const metadata: Metadata = { title: "Falhas" };
 
 export default async function Falhas({ searchParams }: { searchParams: Promise<{ conta?: string; dias?: string }> }) {
-  const { conta = "", dias = "" } = await searchParams; const d = [30, 90, 365].includes(Number(dias)) ? Number(dias) : 90;
+  const { conta = "", dias = "" } = limpar(await searchParams); const d = [30, 90, 365].includes(Number(dias)) ? Number(dias) : 90;
   const w = "($1='' or c.account_id=$1) and c.created > now() - make_interval(days => $2::int)";
   const [tot, motivos, contas, recup, sem] = await Promise.all([
     q<any>(`select currency, count(*) filter (where status='failed')::int falhas, count(*) filter (where status in ('failed','succeeded'))::int tent, coalesce(sum(amount) filter (where status='failed'),0) valor from charges c where ${w} group by 1 order by 2 desc`, [conta, d]),
     q<any>(`select coalesce(nullif(failure_message,''),'A Stripe não informou o motivo') motivo, count(*)::int n, max(created) ultima from charges c where ${w} and status='failed' group by 1 order by 2 desc limit 12`, [conta, d]),
     q<any>(`select a.id, a.display_name nome, count(*) filter (where c.status='failed')::int falhas, count(*) filter (where c.status in ('failed','succeeded'))::int tent from charges c join stripe_accounts a on a.id=c.account_id where ${w} group by 1,2 having count(*) filter (where c.status='failed') > 0 order by 3 desc limit 12`, [conta, d]),
     q<any>(`select c.*, a.display_name nome, exists(select 1 from charges o where o.account_id=c.account_id and o.status='succeeded' and lower(o.customer_email)=lower(c.customer_email) and o.created > c.created) pagou from charges c join stripe_accounts a on a.id=c.account_id where ${w} and c.status='failed' order by c.created desc limit 200`, [conta, d]),
-    q<{ d: string; f: number; n: number }>(`select to_char(date_trunc('week', g.d),'DD/MM') d, count(c.id) filter (where c.status='failed')::int f, count(c.id) filter (where c.status in ('failed','succeeded'))::int n from generate_series(date_trunc('week', now()) - make_interval(weeks => 12), date_trunc('week', now()), interval '1 week') g(d) left join charges c on date_trunc('week', c.created)=g.d and ($1='' or c.account_id=$1) group by g.d order by g.d`, [conta]),
+    q<{ d: string; f: number; n: number }>(`select to_char(g.d,'DD/MM') d, count(c.id) filter (where c.status='failed')::int f, count(c.id) filter (where c.status in ('failed','succeeded'))::int n from generate_series(date_trunc('week', now() at time zone 'America/Sao_Paulo') - make_interval(weeks => 12), date_trunc('week', now() at time zone 'America/Sao_Paulo'), interval '1 week') g(d) left join charges c on date_trunc('week', c.created at time zone 'America/Sao_Paulo')=g.d and ($1='' or c.account_id=$1) group by g.d order by g.d`, [conta]),
   ]);
   const F = tot.reduce((s, x) => s + x.falhas, 0), T = tot.reduce((s, x) => s + x.tent, 0), rec = recup.filter((x) => x.pagou).length;
   return (

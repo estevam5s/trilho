@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { limpar, paginaDe } from "@/lib/params";
 import Link from "next/link";
 import { q, one } from "@/lib/db";
 import { money, date, num, SUB_STATUS } from "@/lib/format";
@@ -9,8 +10,8 @@ export const metadata: Metadata = { title: "Assinaturas" };
 const PER = 50;
 
 export default async function Assinaturas({ searchParams }: { searchParams: Promise<{ conta?: string; status?: string; q?: string; pagina?: string }> }) {
-  const { conta = "", status = "", q: term = "", pagina = "1" } = await searchParams;
-  const page = Math.max(1, Number(pagina) || 1);
+  const { conta = "", status = "", q: term = "", pagina = "1" } = limpar(await searchParams);
+  const page = paginaDe(pagina);
   const where = `($1 = '' or s.account_id = $1) and ($2 = '' or s.status = $2) and ($3 = '' or s.customer_email ilike '%'||$3||'%' or s.customer_name ilike '%'||$3||'%')`;
   const [rows, total, byStatus] = await Promise.all([
     q<{ id: string; customer_email: string | null; customer_name: string | null; status: string; mrr_cents: string; currency: string; current_period_end: string | null; trial_end: string | null; cancel_at_period_end: boolean; created: string; account_id: string; display_name: string; items: { amount: number; interval: string }[] }>(

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { limpar } from "@/lib/params";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
@@ -22,7 +23,7 @@ const KIND_LABEL: Record<string, string> = {
 
 export default async function Projeto({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ editar?: string; tipo?: string }> }) {
   const { slug } = await params;
-  const { editar, tipo = "" } = await searchParams;
+  const { editar, tipo = "" } = limpar(await searchParams);
   const p = await one<{ id: number; slug: string; name: string; description: string | null; site_url: string | null; repo_url: string | null; local_path: string | null; deploy: string | null; stack: string | null; status: string; notes: string | null; updated_at: string }>(
     "select * from projects where slug=$1", [slug]);
   if (!p) notFound();

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { limpar } from "@/lib/params";
 import Link from "next/link";
 import { q } from "@/lib/db";
 import { money, INTERVAL } from "@/lib/format";
@@ -9,7 +10,7 @@ import { logoUrl } from "@/lib/logo";
 export const metadata: Metadata = { title: "Produtos" };
 
 export default async function Produtos({ searchParams }: { searchParams: Promise<{ conta?: string; q?: string; status?: string; login?: string; ver?: string }> }) {
-  const { conta = "", q: term = "", status = "ativos", login = "", ver = "grade" } = await searchParams;
+  const { conta = "", q: term = "", status = "ativos", login = "", ver = "grade" } = limpar(await searchParams);
   const rows = await q<{ id: string; name: string; active: boolean; source: string; account_id: string; display_name: string; image: string | null; fallback: string | null; login: string | null; has_logo: boolean; prices: { amount: number | null; currency: string; interval: string | null; count: number | null; trial: number | null; active: boolean }[] | null }>(
     `select p.id, p.name, p.active, p.source, p.account_id, a.display_name, a.dashboard_login login, p.images->>0 image, a.logo is not null has_logo,
        (select x.images->>0 from products x where x.account_id = p.account_id and jsonb_array_length(x.images) > 0 order by x.active desc, x.created limit 1) fallback,

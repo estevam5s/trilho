@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { limpar, paginaDe } from "@/lib/params";
 import Link from "next/link";
 import { q, one } from "@/lib/db";
 import { PageHeader, Badge, TableWrap, Empty } from "@/components/painel/ui";
@@ -10,8 +11,8 @@ const PER = 100;
 const KINDS = ["stripe_secreta", "stripe_publica", "stripe_webhook", "stripe_config", "supabase", "banco", "segredo", "config"];
 
 export default async function Variaveis({ searchParams }: { searchParams: Promise<{ tipo?: string; q?: string; conta?: string; pagina?: string }> }) {
-  const { tipo = "", q: term = "", conta = "", pagina = "1" } = await searchParams;
-  const page = Math.max(1, Number(pagina) || 1);
+  const { tipo = "", q: term = "", conta = "", pagina = "1" } = limpar(await searchParams);
+  const page = paginaDe(pagina);
   const where = `($1 = '' or v.kind = $1) and ($2 = '' or v.name ilike '%'||$2||'%' or p.name ilike '%'||$2||'%') and ($3 = '' or v.account_id = $3)`;
   const [rows, total, counts, dupes] = await Promise.all([
     q<{ id: number; name: string; value_mask: string; kind: string; project: string | null; slug: string | null; account: string | null; account_id: string | null }>(

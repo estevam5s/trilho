@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { limpar } from "@/lib/params";
 import Link from "next/link";
 import { q } from "@/lib/db";
 import { date, num } from "@/lib/format";
@@ -13,7 +14,7 @@ const NOME: Record<string, string> = { "checkout.session.completed": "compra con
 const host = (u: string) => { try { return new URL(u).hostname; } catch { return u; } };
 
 export default async function Webhooks({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  const s = await searchParams; const p = { conta: s.conta ?? "", ver: s.ver ?? "", q: s.q ?? "" };
+  const s = limpar(await searchParams); const p = { conta: s.conta ?? "", ver: s.ver ?? "", q: s.q ?? "" };
   const [cru, sem] = await Promise.all([
     q<any>("select w.*, a.display_name nome from webhook_endpoints w join stripe_accounts a on a.id=w.account_id where ($1='' or w.account_id=$1) order by lower(a.display_name), w.url", [p.conta]),
     q<any>("select a.id, a.display_name nome, (select count(*)::int from subscriptions x where x.account_id=a.id and x.status in ('active','trialing','past_due')) subs from stripe_accounts a where a.key_enc is not null and ($1='' or a.id=$1) and not exists (select 1 from webhook_endpoints w where w.account_id=a.id and w.status='enabled') order by 3 desc, 2", [p.conta]),

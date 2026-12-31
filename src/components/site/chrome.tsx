@@ -67,7 +67,7 @@ export function SiteFooter() {
           <div key={c.t}>
             <h3 className="text-[13px] font-semibold text-ink">{c.t}</h3>
             <ul className="mt-3 space-y-2.5 text-[14px] text-slate">
-              {c.l.map(([a, h]) => <li key={h}>{h === "/login" || h === "/painel" ? <a href={h} className="hover:text-ink">{a}</a> : <Link href={h} className="hover:text-ink">{a}</Link>}</li>)}
+              {c.l.map(([a, h]) => <li key={h}>{h === "/login" ? <Acesso className="hover:text-ink" /> : <Link href={h} className="hover:text-ink">{a}</Link>}</li>)}
             </ul>
           </div>
         ))}

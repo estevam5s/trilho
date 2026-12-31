@@ -4,6 +4,7 @@ import { PageHead } from "@/components/site/page-head";
 export const metadata: Metadata = { title: "Novidades" };
 
 const entries = [
+  { v: "2.3", d: "31 de dezembro de 2026", items: ["Telas de evolução, previsão, metas, retenção, faturas abertas, contestações, cupons e taxas, e a ficha de cada cliente com tudo o que ele pagou em todas as contas.", "A receita recorrente passou a descontar os cupons e a ignorar o preço por uso, que não tem valor fixo.", "A leitura troca os números de uma vez só: ninguém mais vê uma conta zerada no meio dela.", "O nome que você dá a uma conta não volta mais ao nome da Stripe."] },
   { v: "2.0", d: "25 de dezembro de 2026", items: ["Painel novo, claro ou escuro, com visão geral, atividade e relatórios em CSV e JSON. Entrada nova, com imagens que mudam sozinhas.", "Telas de pendências, falhas, clientes, saldos, saques e webhooks."] },
   {
     v: "1.0", d: "21 de dezembro de 2026",

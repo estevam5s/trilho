@@ -1,5 +1,7 @@
 const ZERO_DECIMAL = new Set(["bif","clp","djf","gnf","jpy","kmf","krw","mga","pyg","rwf","ugx","vnd","vuv","xaf","xof","xpf"]);
 
+export const semCentavos = (m: string) => ZERO_DECIMAL.has(m.toLowerCase());
+
 export function money(cents: number | string | null | undefined, currency = "brl", opts: { compact?: boolean } = {}) {
   const v = Number(cents ?? 0) / (ZERO_DECIMAL.has(currency.toLowerCase()) ? 1 : 100);
   return new Intl.NumberFormat("pt-BR", {

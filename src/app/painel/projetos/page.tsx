@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { limpar } from "@/lib/params";
 import Link from "next/link";
 import { ExternalLink, Plus } from "lucide-react";
 import { q } from "@/lib/db";
@@ -10,7 +11,7 @@ import { logoUrl } from "@/lib/logo";
 export const metadata: Metadata = { title: "Projetos" };
 
 export default async function Projetos({ searchParams }: { searchParams: Promise<{ q?: string; status?: string }> }) {
-  const { q: term = "", status = "" } = await searchParams;
+  const { q: term = "", status = "" } = limpar(await searchParams);
   const rows = await q<{ id: number; slug: string; name: string; site_url: string | null; repo_url: string | null; local_path: string | null; stack: string | null; status: string; envs: string; accounts: { id: string; name: string }[] | null; mrr: string; logo_acc: string | null }>(
     `select p.*, (select count(*) from env_vars v where v.project_id=p.id) envs,
        (select a.id from stripe_accounts a where a.project_id=p.id and a.logo is not null limit 1) logo_acc,

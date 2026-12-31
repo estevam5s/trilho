@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { limpar } from "@/lib/params";
 import Link from "next/link";
 import { q } from "@/lib/db";
 import { ago, date, money } from "@/lib/format";
@@ -8,7 +9,7 @@ import { Bento, Partes, Tile } from "@/components/painel/bento";
 export const metadata: Metadata = { title: "Saldos" };
 
 export default async function Saldos({ searchParams }: { searchParams: Promise<{ conta?: string }> }) {
-  const { conta = "" } = await searchParams;
+  const { conta = "" } = limpar(await searchParams);
   const l = await q<any>(`select b.*, a.display_name nome, a.payouts_enabled, (select min(p.arrival_date) from payouts p where p.account_id=b.account_id and p.currency=b.currency and p.status in ('pending','in_transit')) chega, (select max(p.arrival_date) from payouts p where p.account_id=b.account_id and p.currency=b.currency and p.status='paid') ultimo
       from balances b join stripe_accounts a on a.id=b.account_id where ($1='' or b.account_id=$1) order by (b.available+b.pending=0), b.currency, b.available+b.pending desc`, [conta]);
   const moedas = [...new Set(l.map((x) => x.currency as string))].map((m) => { const g = l.filter((x) => x.currency === m); return { m, a: g.reduce((s, x) => s + Number(x.available), 0), p: g.reduce((s, x) => s + Number(x.pending), 0), g }; }).sort((a, b) => b.a + b.p - a.a - a.p);

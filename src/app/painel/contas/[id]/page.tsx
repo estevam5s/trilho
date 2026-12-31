@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { limpar } from "@/lib/params";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
@@ -28,7 +29,7 @@ const TABS = ["Resumo", "Produtos", "Assinaturas", "Pagamentos", "Variáveis", "
 
 export default async function Conta({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ aba?: string }> }) {
   const { id } = await params;
-  const { aba = "Resumo" } = await searchParams;
+  const { aba = "Resumo" } = limpar(await searchParams);
   const a = await one<Acc>(`select a.*, a.logo is not null has_logo, p.name project_name, p.slug project_slug from stripe_accounts a left join projects p on p.id=a.project_id where a.id=$1`, [id]);
   if (!a) notFound();
   const tab = (TABS as readonly string[]).includes(aba) ? aba : "Resumo";

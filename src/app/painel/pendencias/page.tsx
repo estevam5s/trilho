@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { limpar } from "@/lib/params";
 import { issues } from "@/lib/checks";
 import { Card, PageHeader } from "@/components/painel/ui";
 import { Filtros, ListaPendencias, Pesquisa } from "@/components/painel/listas";
@@ -6,11 +7,11 @@ import { Filtros, ListaPendencias, Pesquisa } from "@/components/painel/listas";
 export const metadata: Metadata = { title: "Pendências" };
 const TIPO: Record<string, string> = {
   erro: "Leitura com erro", sem_chave: "Conta sem chave", chave_secreta: "Chave com poder demais", webhook: "Webhook desligado", cobranca_off: "Cobrança desligada", saque_off: "Saque desligado", atrasada: "Assinatura atrasada",
-  contestada: "Pagamento contestado", saque_falhou: "Saque com falha", teste_acaba: "Teste terminando", sem_webhook: "Assinaturas sem webhook", cancela: "Vai cancelar", sem_projeto: "Conta sem projeto",
+  fatura_aberta: "Fatura vencida", contestada: "Pagamento contestado", saque_falhou: "Saque com falha", teste_acaba: "Teste terminando", sem_webhook: "Assinaturas sem webhook", cancela: "Vai cancelar", sem_projeto: "Conta sem projeto",
 };
 
 export default async function Pendencias({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  const s = await searchParams; const p = { conta: s.conta ?? "", nivel: s.nivel ?? "", tipo: s.tipo ?? "", q: s.q ?? "" };
+  const s = limpar(await searchParams); const p = { conta: s.conta ?? "", nivel: s.nivel ?? "", tipo: s.tipo ?? "", q: s.q ?? "" };
   const todas = (await issues()).filter((i) => !p.conta || !i.account_id || i.account_id === p.conta);
   const base = todas.filter((i) => (!p.nivel || i.level === p.nivel) && (!p.q || `${i.title} ${i.detail}`.toLowerCase().includes(p.q.toLowerCase())));
   const vis = base.filter((i) => !p.tipo || i.kind === p.tipo);

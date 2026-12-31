@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { limpar, paginaDe } from "@/lib/params";
 import Link from "next/link";
 import { q, one } from "@/lib/db";
 import { money, date, CHARGE_STATUS } from "@/lib/format";
@@ -9,8 +10,8 @@ export const metadata: Metadata = { title: "Pagamentos" };
 const PER = 50;
 
 export default async function Pagamentos({ searchParams }: { searchParams: Promise<{ conta?: string; status?: string; q?: string; pagina?: string }> }) {
-  const { conta = "", status = "", q: term = "", pagina = "1" } = await searchParams;
-  const page = Math.max(1, Number(pagina) || 1);
+  const { conta = "", status = "", q: term = "", pagina = "1" } = limpar(await searchParams);
+  const page = paginaDe(pagina);
   const where = `($1 = '' or c.account_id = $1) and ($2 = '' or ($2 = 'reembolsado' and c.amount_refunded > 0) or c.status = $2) and ($3 = '' or c.customer_email ilike '%'||$3||'%' or c.description ilike '%'||$3||'%' or c.id = $3)`;
   const [rows, total, sums] = await Promise.all([
     q<{ id: string; amount: string; amount_refunded: string; currency: string; status: string; customer_email: string | null; description: string | null; created: string; card_brand: string | null; card_last4: string | null; failure_message: string | null; account_id: string; display_name: string; disputed: boolean }>(

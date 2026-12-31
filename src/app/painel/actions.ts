@@ -5,6 +5,7 @@ import { q, one } from "@/lib/db";
 import { confirmada, audit, logout, requireAdmin } from "@/lib/auth";
 import { decrypt, encrypt, hashPassword, mask, verifyPassword } from "@/lib/crypto";
 import { sget, keyKind } from "@/lib/stripe";
+import { semCentavos } from "@/lib/format";
 import { syncAccount, syncAll } from "@/lib/sync";
 
 export type Res = { ok?: boolean; error?: string; message?: string; confirmar?: boolean } | undefined;
@@ -72,7 +73,7 @@ export async function updateAccountAction(_: Res, fd: FormData): Promise<Res> {
   const login = String(fd.get("dashboard_login") || "").trim().toLowerCase() || null;
   if (login && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(login)) return { error: "O login precisa ser um e-mail." };
   if (login) await q("insert into stripe_logins (email, label) values ($1, $1) on conflict (email) do nothing", [login]);
-  await q("update stripe_accounts set display_name=coalesce(nullif($2,''), display_name), notes=$3, project_id=$4, dashboard_login=$5, updated_at=now() where id=$1", [id, name, notes, projectId, login]);
+  await q("update stripe_accounts set nome_editado = nome_editado or (nullif($2,'') is not null and $2 <> display_name), display_name=coalesce(nullif($2,''), display_name), notes=$3, project_id=$4, dashboard_login=$5, updated_at=now() where id=$1", [id, name, notes, projectId, login]);
   await audit(a.id, "conta_editada", id);
   revalidatePath("/painel", "layout");
   return { ok: true, message: "Alterações salvas." };
@@ -202,6 +203,20 @@ export async function revokeSessionAction(id: number) {
   await q("update sessions set revoked_at=now() where id=$1 and admin_id=$2", [id, a.id]);
   await audit(a.id, "sessao_encerrada", String(id));
   revalidatePath("/painel/seguranca");
+}
+
+export async function salvarMetaAction(_: Res, fd: FormData): Promise<Res> {
+  const a = await requireAdmin();
+  const mes = String(fd.get("mes") || ""), moeda = String(fd.get("moeda") || "").toLowerCase(), cru = String(fd.get("valor") || "").trim();
+  if (!/^20\d\d-(0[1-9]|1[0-2])$/.test(mes)) return { error: "Escolha o mês." };
+  if (!/^[a-z]{3}$/.test(moeda)) return { error: "Moeda inválida." };
+  // aceita 1.500,00 e 1500.00
+  const n = Number(/,\d{1,2}$/.test(cru) || !/\.\d{1,2}$/.test(cru) ? cru.replace(/\./g, "").replace(",", ".") : cru.replace(/,/g, "")), centavos = Math.round(n * (semCentavos(moeda) ? 1 : 100));
+  if (!cru) { await q("delete from metas where mes=$1 and currency=$2", [`${mes}-01`, moeda]); await audit(a.id, "meta_removida", `${mes} ${moeda}`); revalidatePath("/painel/metas"); return { ok: true, message: "Meta removida." }; }
+  if (!Number.isFinite(n) || centavos <= 0 || centavos > 1e13) return { error: "Escreva um valor maior que zero, como 1.500,00." };
+  await q("insert into metas (mes, currency, valor) values ($1,$2,$3) on conflict (mes, currency) do update set valor=excluded.valor, updated_at=now()", [`${mes}-01`, moeda, centavos]);
+  await audit(a.id, "meta_salva", `${mes} ${moeda}`, { valor: centavos });
+  revalidatePath("/painel/metas"); return { ok: true, message: "Meta salva." };
 }
 
 const LOGO_TYPES = ["image/svg+xml", "image/png", "image/jpeg", "image/webp"];

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { limpar } from "@/lib/params";
 import Link from "next/link";
 import { q } from "@/lib/db";
 import { PageHeader, Card, Empty } from "@/components/painel/ui";
@@ -6,7 +7,7 @@ import { PageHeader, Card, Empty } from "@/components/painel/ui";
 export const metadata: Metadata = { title: "Busca" };
 
 export default async function Busca({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const { q: term = "" } = await searchParams;
+  const { q: term = "" } = limpar(await searchParams);
   const t = term.trim();
   if (!t) return <PageHeader title="Busca" desc="Digite algo na barra de busca." />;
   const [accs, prods, projs, envs, custs] = await Promise.all([
@@ -35,7 +36,7 @@ export default async function Busca({ searchParams }: { searchParams: Promise<{ 
           {section("Contas", accs.map((a) => ({ href: `/painel/contas/${a.id}`, label: a.display_name, sub: a.id })))}
           {section("Projetos", projs.map((p) => ({ href: `/painel/projetos/${p.slug}`, label: p.name, sub: p.slug })))}
           {section("Produtos", prods.map((p) => ({ href: `/painel/contas/${p.account_id}?aba=Produtos`, label: p.name, sub: p.display_name })))}
-          {section("Clientes", custs.map((c) => ({ href: `/painel/assinaturas?conta=${c.account_id}&q=${encodeURIComponent(c.email)}`, label: c.email, sub: c.display_name })))}
+          {section("Clientes", custs.map((c) => ({ href: `/painel/clientes/ver?email=${encodeURIComponent(c.email)}`, label: c.email, sub: c.display_name })))}
           {section("Variáveis", envs.map((v) => ({ href: v.slug ? `/painel/projetos/${v.slug}` : `/painel/variaveis?q=${v.name}`, label: v.name, sub: v.project ?? "" })))}
         </div>
       )}
