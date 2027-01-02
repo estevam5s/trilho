@@ -32,7 +32,7 @@ http:
       service: trilho
       entryPoints: [https]
       priority: 100
-      middlewares: [compressao-estevam@file, trilho-ratelimit]
+      middlewares: [portao@file, compressao-estevam@file, trilho-ratelimit]
       tls:
         certResolver: letsencrypt
     http-trilho-oficial:
@@ -46,7 +46,7 @@ http:
       service: trilho
       entryPoints: [https]
       priority: 100
-      middlewares: [compressao-estevam@file, trilho-ratelimit]
+      middlewares: [portao@file, compressao-estevam@file, trilho-ratelimit]
       tls:
         certResolver: letsencrypt
     http-trilho-sslip:
